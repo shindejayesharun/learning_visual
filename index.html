@@ -29,6 +29,7 @@
     .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
     header { padding: 34px 0 23px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .header-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: var(--blue-soft); border: 1px solid #d6deff; color: var(--blue); font-size: 12px; font-weight: 700; text-decoration: none; transition: transform .15s ease, background .15s ease, color .15s ease; }
     .header-link:hover { transform: translateY(-1px); background: var(--blue); color: #fff; border-color: var(--blue); }
     .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; background: linear-gradient(145deg, #5978ff, #765ce8); box-shadow: 0 5px 13px #536cf54a; font-size: 17px; }
@@ -95,7 +96,10 @@
 <body>
   <header class="shell">
     <div class="brand"><span class="brand-mark">✳</span> LEARNING VISUAL <span>·</span> YOUR LEARNING SPACE</div>
-    <a class="header-link" href="asyncio.html">⚡ Asyncio 10-Level Index &rarr;</a>
+    <div class="header-actions">
+      <a class="header-link" href="python.html">🐍 Python 40-Module Index &rarr;</a>
+      <a class="header-link" href="asyncio.html">⚡ Asyncio 10-Level Index &rarr;</a>
+    </div>
   </header>
   <main class="shell">
     <section class="hero">
@@ -111,7 +115,7 @@
     <div class="flow-intro"><h2>Your learning flow</h2><span>Go left to right · open a card for its steps</span></div>
     <section class="flow" id="flow" aria-label="Learning roadmap">
       <section class="stage" data-stage="foundation"><div class="stage-head"><span class="stage-number">01</span><span class="stage-title">Get the foundations</span></div><div class="stage-cards">
-        <article class="track" data-tags="foundation"><button class="track-button" aria-expanded="false"><span class="track-icon">🐍</span><span><span class="track-name">Python core</span><span class="track-hint">Your everyday programming toolkit</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Learn to write clear, reliable Python.</p><ol><li>Syntax, variables & data types</li><li>Conditions, loops & functions</li><li>Lists, dictionaries & sets</li><li>OOP, modules & exceptions</li><li>Files, packages & clean code</li></ol></div></article>
+        <article class="track" data-tags="foundation"><button class="track-button" aria-expanded="false"><span class="track-icon">🐍</span><span><span class="track-name">Python core</span><span class="track-hint">40-module zero-to-professional roadmap</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Jump directly to any Python Mastery phase or open the full 40-module searchable index.</p><ol><li><a href="python/Python%20Learning%20Roadmap.html#module-1">Python Fundamentals (M1–4)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-5">Programming &amp; Data Structures (M5–11)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-12">Functions &amp; Functional (M12–16)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-17">Object-Oriented Programming (M17–21)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-22">Intermediate Python (M22–25)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-26">Practical Python &amp; Stdlib (M26–32)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-33">Internals, Memory &amp; Perf (M33–35)</a></li><li><a href="python/Python%20Learning%20Roadmap.html#module-36">Testing, Types &amp; Clean Code (M36–40)</a></li></ol><a href="python.html" style="display:inline-block;margin-top:9px;color:#4f6ef7;font-size:11px;font-weight:700;text-decoration:none">Explore all 40 modules &amp; subpoints →</a></div></article>
         <article class="track" data-tags="foundation"><button class="track-button" aria-expanded="false"><span class="track-icon">🧩</span><span><span class="track-name">DSA</span><span class="track-hint">Think through problems step by step</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Build problem-solving habits with Python.</p><ol><li>Big O & problem breakdown</li><li>Arrays, strings & hash maps</li><li>Stacks, queues & linked lists</li><li>Recursion, trees & graphs</li><li>Sorting, searching & practice</li></ol></div></article>
         <article class="track" data-tags="foundation systems"><button class="track-button" aria-expanded="false"><span class="track-icon">🗃️</span><span><span class="track-name">Data & databases</span><span class="track-hint">Store, query and move information</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Understand the data behind applications.</p><ol><li>SQL and relational databases</li><li>PostgreSQL & data modeling</li><li>Indexes, transactions & migrations</li><li>Redis, MongoDB & when to use them</li><li>Queues and event basics</li></ol></div></article>
       </div></section>
