@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Learning Visual — Your Tech Roadmap</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182235;
+      --muted: #68748a;
+      --line: #e5e9f1;
+      --paper: #ffffff;
+      --canvas: #f7f8fc;
+      --blue: #4f6ef7;
+      --blue-soft: #eef1ff;
+      --mint: #0c9b83;
+      --mint-soft: #e8f8f4;
+      --orange: #d98121;
+      --orange-soft: #fff4e7;
+      --purple: #8957d9;
+      --purple-soft: #f3edff;
+      --shadow: 0 10px 30px rgba(33, 48, 78, .06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 34px 0 23px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; background: linear-gradient(145deg, #5978ff, #765ce8); box-shadow: 0 5px 13px #536cf54a; font-size: 17px; }
+    .hero { padding: 33px 0 29px; display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: end; }
+    .eyebrow { color: var(--blue); text-transform: uppercase; font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+    h1 { font-size: clamp(30px, 4.5vw, 45px); letter-spacing: -.045em; line-height: 1.12; margin: 9px 0 12px; }
+    .hero p { color: var(--muted); max-width: 590px; margin: 0; font-size: 16px; }
+    .hero-note { display: flex; gap: 12px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 13px 16px; box-shadow: var(--shadow); min-width: 210px; }
+    .hero-note .spark { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-size: 18px; }
+    .hero-note strong { display: block; font-size: 13px; }
+    .hero-note span { color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 18px 0 14px; border-top: 1px solid var(--line); }
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+    .filter { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 650; cursor: pointer; }
+    .filter:hover { background: #eef0f6; }
+    .filter.active { color: var(--blue); background: var(--blue-soft); border-color: #dce2ff; }
+    .search { position: relative; width: min(245px, 40vw); }
+    .search span { position: absolute; left: 11px; top: 7px; color: #8a94a7; }
+    .search input { width: 100%; height: 36px; padding: 0 12px 0 33px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: white; font-size: 12px; }
+    .search input:focus { border-color: #aab8ff; box-shadow: 0 0 0 3px #edf0ff; }
+    .flow-intro { display: flex; align-items: center; justify-content: space-between; margin: 13px 0 12px; }
+    .flow-intro h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .flow-intro span { color: var(--muted); font-size: 12px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; align-items: stretch; padding-bottom: 36px; }
+    .stage { position: relative; min-width: 0; padding: 15px 12px 12px; background: #f0f2f8; border: 1px solid #e9ecf3; border-radius: 18px; }
+    .stage:not(:last-child)::after { content: "→"; position: absolute; z-index: 2; right: -15px; top: 27px; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; background: white; color: #8d97aa; font-size: 13px; }
+    .stage-head { display: flex; align-items: center; gap: 9px; min-height: 37px; padding: 0 4px 12px; }
+    .stage-number { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px; font-size: 11px; font-weight: 800; }
+    .stage:nth-child(1) .stage-number { background: var(--blue-soft); color: var(--blue); }
+    .stage:nth-child(2) .stage-number { background: var(--mint-soft); color: var(--mint); }
+    .stage:nth-child(3) .stage-number { background: var(--orange-soft); color: var(--orange); }
+    .stage:nth-child(4) .stage-number { background: var(--purple-soft); color: var(--purple); }
+    .stage-title { font-size: 12px; font-weight: 750; }
+    .stage-cards { display: grid; gap: 9px; }
+    .track { border: 1px solid #eaedf3; background: var(--paper); border-radius: 13px; overflow: hidden; box-shadow: 0 2px 5px #26365308; transition: box-shadow .18s ease, transform .18s ease; }
+    .track:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .track-button { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; gap: 10px; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 11px; cursor: pointer; color: inherit; align-items: center; }
+    .track-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; font-size: 17px; background: #f0f2ff; }
+    .stage:nth-child(2) .track-icon { background: #eaf8f5; }
+    .stage:nth-child(3) .track-icon { background: #fff4e9; }
+    .stage:nth-child(4) .track-icon { background: #f4efff; }
+    .track-name { display: block; font-size: 13px; font-weight: 750; line-height: 1.25; }
+    .track-hint { display: block; margin-top: 3px; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
+    .chevron { color: #98a1b2; font-size: 17px; transition: transform .18s ease; }
+    .track.open .chevron { transform: rotate(90deg); }
+    .track-detail { display: none; padding: 0 13px 13px 57px; }
+    .track.open .track-detail { display: block; }
+    .track-detail p { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+    .track-detail ol { margin: 0; padding-left: 16px; color: #3e4b62; font-size: 11px; }
+    .track-detail li { padding: 2px 0; }
+    .empty { display: none; grid-column: 1/-1; color: var(--muted); background: white; border: 1px dashed var(--line); border-radius: 15px; text-align: center; padding: 30px; }
+    .note { display: flex; gap: 13px; align-items: flex-start; margin: 1px 0 42px; padding: 16px 18px; border: 1px solid #e3e8fb; background: #f2f5ff; border-radius: 15px; }
+    .note-icon { font-size: 18px; }
+    .note strong { font-size: 12px; }
+    .note p { color: #5e6a82; font-size: 12px; margin: 3px 0 0; }
+    footer { border-top: 1px solid var(--line); padding: 17px 0 28px; color: #7d8797; font-size: 11px; display: flex; justify-content: space-between; }
+    @media (max-width: 860px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stage:nth-child(2)::after { display: none; } }
+    @media (max-width: 580px) { .shell { width: min(100% - 26px, 500px); } header { padding-top: 20px; } .hero { grid-template-columns: 1fr; padding-top: 24px; } .hero-note { width: fit-content; } .toolbar { align-items: flex-start; flex-direction: column; } .search { width: 100%; } .flow { grid-template-columns: 1fr; gap: 11px; } .stage:not(:last-child)::after { content: "↓"; top: auto; right: 19px; bottom: -18px; } .stage:nth-child(2)::after { display: grid; } footer { gap: 12px; flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">✳</span> LEARNING VISUAL <span>·</span> YOUR LEARNING SPACE</div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><div class="eyebrow">A clear path, one step at a time</div><h1>Build your tech skills<br>with a map you can follow.</h1><p>Start with the foundations, build real systems, then explore cloud and AI. Open any card to see a simple learning path.</p></div>
+      <div class="hero-note"><span class="spark">✦</span><div><strong>Keep it simple</strong><span>One topic. One step. Then the next.</span></div></div>
+    </section>
+    <section class="toolbar" aria-label="Roadmap controls">
+      <div class="filters" role="group" aria-label="Filter learning tracks">
+        <button class="filter active" data-filter="all">All paths</button><button class="filter" data-filter="foundation">Foundations</button><button class="filter" data-filter="systems">Build systems</button><button class="filter" data-filter="delivery">Cloud & delivery</button><button class="filter" data-filter="ai">AI & data</button>
+      </div>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a topic…" aria-label="Find a topic"></label>
+    </section>
+    <div class="flow-intro"><h2>Your learning flow</h2><span>Go left to right · open a card for its steps</span></div>
+    <section class="flow" id="flow" aria-label="Learning roadmap">
+      <section class="stage" data-stage="foundation"><div class="stage-head"><span class="stage-number">01</span><span class="stage-title">Get the foundations</span></div><div class="stage-cards">
+        <article class="track" data-tags="foundation"><button class="track-button" aria-expanded="false"><span class="track-icon">🐍</span><span><span class="track-name">Python core</span><span class="track-hint">Your everyday programming toolkit</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Learn to write clear, reliable Python.</p><ol><li>Syntax, variables & data types</li><li>Conditions, loops & functions</li><li>Lists, dictionaries & sets</li><li>OOP, modules & exceptions</li><li>Files, packages & clean code</li></ol></div></article>
+        <article class="track" data-tags="foundation"><button class="track-button" aria-expanded="false"><span class="track-icon">🧩</span><span><span class="track-name">DSA</span><span class="track-hint">Think through problems step by step</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Build problem-solving habits with Python.</p><ol><li>Big O & problem breakdown</li><li>Arrays, strings & hash maps</li><li>Stacks, queues & linked lists</li><li>Recursion, trees & graphs</li><li>Sorting, searching & practice</li></ol></div></article>
+        <article class="track" data-tags="foundation systems"><button class="track-button" aria-expanded="false"><span class="track-icon">🗃️</span><span><span class="track-name">Data & databases</span><span class="track-hint">Store, query and move information</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Understand the data behind applications.</p><ol><li>SQL and relational databases</li><li>PostgreSQL & data modeling</li><li>Indexes, transactions & migrations</li><li>Redis, MongoDB & when to use them</li><li>Queues and event basics</li></ol></div></article>
+      </div></section>
+      <section class="stage" data-stage="systems"><div class="stage-head"><span class="stage-number">02</span><span class="stage-title">Build useful systems</span></div><div class="stage-cards">
+        <article class="track" data-tags="systems"><button class="track-button" aria-expanded="false"><span class="track-icon">🔌</span><span><span class="track-name">Backend & APIs</span><span class="track-hint">Turn code into usable services</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Create services that people and apps can use.</p><ol><li>HTTP, JSON & REST</li><li>FastAPI routes and validation</li><li>Authentication and permissions</li><li>Database access & background jobs</li><li>Testing, logging & documentation</li></ol></div></article>
+        <article class="track" data-tags="systems"><button class="track-button" aria-expanded="false"><span class="track-icon">⚡</span><span><span class="track-name">Asyncio</span><span class="track-hint">Handle many waits efficiently</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Move from async basics to production patterns.</p><ol><li>Blocking vs non-blocking work</li><li>async / await and the event loop</li><li>Tasks, cancellation & error handling</li><li>Async APIs, databases & FastAPI</li><li>Limits, retries & observability</li></ol><a href="asyncio.html" style="display:inline-block;margin-top:9px;color:#4f6ef7;font-size:11px;font-weight:700;text-decoration:none">Open the full Asyncio lessons →</a></div></article>
+        <article class="track" data-tags="systems delivery"><button class="track-button" aria-expanded="false"><span class="track-icon">🏗️</span><span><span class="track-name">System design</span><span class="track-hint">Connect services into a whole</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Learn the pieces and the trade-offs.</p><ol><li>Requirements & simple architecture</li><li>Caching, queues & load balancing</li><li>Scaling and data consistency</li><li>Reliability, monitoring & cost</li><li>Design a real project end to end</li></ol></div></article>
+      </div></section>
+      <section class="stage" data-stage="delivery"><div class="stage-head"><span class="stage-number">03</span><span class="stage-title">Run it in the real world</span></div><div class="stage-cards">
+        <article class="track" data-tags="delivery"><button class="track-button" aria-expanded="false"><span class="track-icon">☁️</span><span><span class="track-name">Cloud</span><span class="track-hint">Deploy services and manage resources</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Learn cloud concepts, then apply them in GCP or AWS.</p><ol><li>Regions, networking & IAM</li><li>Compute, storage & managed databases</li><li>Containers and Kubernetes basics</li><li>Secrets, security & cost control</li><li>Deploy and monitor an application</li></ol></div></article>
+        <article class="track" data-tags="delivery"><button class="track-button" aria-expanded="false"><span class="track-icon">🔁</span><span><span class="track-name">DevOps & delivery</span><span class="track-hint">Ship small changes safely</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Build a repeatable path from code to production.</p><ol><li>Git, Linux & command line</li><li>Docker and container workflows</li><li>CI/CD pipelines</li><li>Kubernetes, health checks & scaling</li><li>Metrics, logs & incident response</li></ol></div></article>
+        <article class="track" data-tags="delivery systems"><button class="track-button" aria-expanded="false"><span class="track-icon">🛡️</span><span><span class="track-name">Security & testing</span><span class="track-hint">Build confidence into every release</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Make safe behavior part of everyday engineering.</p><ol><li>Unit, integration & API tests</li><li>Input validation and secrets</li><li>OAuth, JWT & access control</li><li>Dependency and container checks</li><li>Threat thinking and secure reviews</li></ol></div></article>
+      </div></section>
+      <section class="stage" data-stage="ai"><div class="stage-head"><span class="stage-number">04</span><span class="stage-title">Explore AI & data</span></div><div class="stage-cards">
+        <article class="track" data-tags="ai"><button class="track-button" aria-expanded="false"><span class="track-icon">📊</span><span><span class="track-name">AI foundations</span><span class="track-hint">Understand the landscape and language</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Get comfortable with the ideas before the tools.</p><ol><li>What AI, ML & deep learning mean</li><li>Data, features & model basics</li><li>Training, inference & evaluation</li><li>Responsible AI and limitations</li><li>Choose a small project</li></ol></div></article>
+        <article class="track" data-tags="ai"><button class="track-button" aria-expanded="false"><span class="track-icon">🤖</span><span><span class="track-name">Machine learning</span><span class="track-hint">Teach programs to learn from data</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Start with practical models and sound evaluation.</p><ol><li>Python data tools & data preparation</li><li>Regression and classification</li><li>Clustering and feature engineering</li><li>Validation, metrics & overfitting</li><li>Serve a model with an API</li></ol></div></article>
+        <article class="track" data-tags="ai systems"><button class="track-button" aria-expanded="false"><span class="track-icon">✨</span><span><span class="track-name">GenAI, RAG & agents</span><span class="track-hint">Build helpful applications with LLMs</span></span><span class="chevron">›</span></button><div class="track-detail"><p>Build from a simple model call to a grounded assistant.</p><ol><li>LLMs, prompts & structured outputs</li><li>Embeddings and vector search</li><li>RAG: retrieve, rerank & answer</li><li>Evaluation, safety & observability</li><li>Tools, workflows & agent patterns</li></ol></div></article>
+      </div></section>
+      <div class="empty" id="empty">No matching learning paths. Try a shorter search.</div>
+    </section>
+    <aside class="note"><span class="note-icon">💡</span><div><strong>A good way to use this map</strong><p>Start with Python core. Choose one path at a time, learn one step, then build a tiny project. You can explore other paths when the basics feel familiar.</p></div></aside>
+  </main>
+  <footer class="shell"><span>LEARNING VISUAL</span><span>Made to learn clearly, one small step at a time.</span></footer>
+  <script>
+    const cards = [...document.querySelectorAll('.track')];
+    const stages = [...document.querySelectorAll('.stage')];
+    const filters = [...document.querySelectorAll('.filter')];
+    const search = document.querySelector('#search');
+    const empty = document.querySelector('#empty');
+    let selected = 'all';
+    function updateView() {
+      const query = search.value.trim().toLowerCase();
+      let visibleCount = 0;
+      cards.forEach(card => {
+        const matchesFilter = selected === 'all' || card.dataset.tags.split(' ').includes(selected);
+        const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+        const visible = matchesFilter && matchesQuery;
+        card.hidden = !visible;
+        if (visible) visibleCount++;
+      });
+      stages.forEach(stage => stage.hidden = ![...stage.querySelectorAll('.track')].some(card => !card.hidden));
+      empty.style.display = visibleCount ? 'none' : 'block';
+    }
+    filters.forEach(button => button.addEventListener('click', () => {
+      selected = button.dataset.filter;
+      filters.forEach(item => item.classList.toggle('active', item === button));
+      updateView();
+    }));
+    search.addEventListener('input', updateView);
+    cards.forEach(card => {
+      const button = card.querySelector('.track-button');
+      button.addEventListener('click', () => {
+        const opening = !card.classList.contains('open');
+        card.classList.toggle('open', opening);
+        button.setAttribute('aria-expanded', String(opening));
+      });
+    });
+  </script>
+</body>
+</html>
+
