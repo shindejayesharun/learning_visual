@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Course Overview &amp; Master Roadmap — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="overview" data-title="Course Overview &amp; Master Roadmap">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html" selected>Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-01.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (19)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#ov-1-rag-zero-to-advanced-production-mastery">RAG — Zero to Advanced Production Mastery</a></li>
+<li><a class="" href="#ov-2-1-what-you-will-ultimately-build">1. What you will ultimately build</a></li>
+<li><a class="" href="#ov-3-2-complete-course-roadmap">2. Complete course roadmap</a></li>
+<li><a class="lv-toc-h2" href="#ov-4-phase-1-rag-fundamentals">Phase 1 — RAG fundamentals</a></li>
+<li><a class="lv-toc-h2" href="#ov-5-phase-2-document-ingestion-and-processing">Phase 2 — Document ingestion and processing</a></li>
+<li><a class="lv-toc-h2" href="#ov-6-phase-3-vector-databases-and-search-engines">Phase 3 — Vector databases and search engines</a></li>
+<li><a class="lv-toc-h2" href="#ov-7-phase-4-advanced-retrieval-engineering">Phase 4 — Advanced retrieval engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-9-phase-5-generation-and-rag-frameworks">Phase 5 — Generation and RAG frameworks</a></li>
+<li><a class="lv-toc-h2" href="#ov-10-phase-6-advanced-and-agentic-rag-architectures">Phase 6 — Advanced and Agentic RAG architectures</a></li>
+<li><a class="lv-toc-h2" href="#ov-12-phase-7-rag-evaluation-and-quality-engineering">Phase 7 — RAG evaluation and quality engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-13-phase-8-production-rag-engineering">Phase 8 — Production RAG engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-15-phase-9-research-capstone-and-interview-mastery">Phase 9 — Research, capstone and interview mastery</a></li>
+<li><a class="" href="#ov-16-3-important-rag-architectures-to-master">3. Important RAG architectures to master</a></li>
+<li><a class="" href="#ov-17-4-technology-stack">4. Technology stack</a></li>
+<li><a class="" href="#ov-18-5-practical-projects">5. Practical projects</a></li>
+<li><a class="" href="#ov-19-6-recommended-learning-schedule">6. Recommended learning schedule</a></li>
+<li><a class="" href="#ov-20-7-how-we-will-study-every-module">7. How we will study every module</a></li>
+<li><a class="" href="#ov-21-8-course-progress-tracker">8. Course progress tracker</a></li>
+<li><a class="" href="#ov-22-9-start-module-1">9. Start Module 1</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Course Overview</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">9-Phase Master Roadmap</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="ov-1-rag-zero-to-advanced-production-mastery">RAG — Zero to Advanced Production Mastery</h1>
+<p><strong>Retrieval-Augmented Generation (RAG)</strong> is one of the most important technologies for building enterprise-grade Generative AI applications, knowledge assistants, intelligent search systems and AI agents.</p>
+<p>Considering your 8+ years of Python experience and hands-on experience with AgentSpace, Gemini Enterprise, Milvus, LangGraph, hybrid retrieval and RAG evaluation, we will start from fundamentals but gradually move towards <strong>Senior AI Engineer, GenAI Lead and AI Architect-level mastery</strong>.</p>
+<p>This course will focus on understanding internal mechanisms, mathematical foundations, implementation from scratch, frameworks, system design, scalability, security and production deployment.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={3}>
+  <grid columns={2}>
+    <grid-item>
+      <caption>Course modules</caption>
+      <title size="2xl">40</title>
+    </grid-item>
+    <grid-item>
+      <caption>Estimated learning</caption>
+      <title size="2xl">160–200 hrs</title>
+    </grid-item>
+    <grid-item>
+      <caption>Difficulty</caption>
+      **Beginner to Architect**
+    </grid-item>
+    <grid-item>
+      <caption>Primary language</caption>
+      **Python 3.14 + uv**
+    </grid-item>
+    <grid-item>
+      <caption>Practical projects</caption>
+      **8 projects**
+    </grid-item>
+    <grid-item>
+      <caption>Interview preparation</caption>
+      **200+ questions**
+    </grid-item>
+  </grid>
+</card></script></div>
+<h1 id="ov-2-1-what-you-will-ultimately-build">1. What you will ultimately build</h1>
+<p>A complete enterprise-grade RAG platform capable of processing millions of documents, supporting multilingual search, multiple tenants, role-based access, intelligent retrieval and agentic workflows.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <svg viewBox="0 0 340 460" width="100%">
+    <rect x="85" y="8" width="170" height="34" rx="7" fill="#64748b" fillOpacity=".14" stroke="#64748b"/>
+    <text x="170" y="29" textAnchor="middle" fontSize="12" fill="currentColor">User / Client Application</text>
+    <path d="M170 42 V59" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="59" width="210" height="35" rx="7" fill="#3b82f6" fillOpacity=".12" stroke="#3b82f6"/>
+    <text x="170" y="81" textAnchor="middle" fontSize="12" fill="currentColor">FastAPI · Authentication · RBAC</text>
+    <path d="M170 94 V111" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="111" width="210" height="35" rx="7" fill="#8b5cf6" fillOpacity=".12" stroke="#8b5cf6"/>
+    <text x="170" y="133" textAnchor="middle" fontSize="12" fill="currentColor">Query Understanding / Routing</text>
+    <path d="M170 146 V158 H83 V173 M170 158 H257 V173" fill="none" stroke="currentColor" opacity=".6"/>
+    <rect x="7" y="173" width="152" height="48" rx="7" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+    <text x="83" y="192" textAnchor="middle" fontSize="12" fill="currentColor">Dense Retrieval</text>
+    <text x="83" y="208" textAnchor="middle" fontSize="10" fill="currentColor">Milvus / Embeddings</text>
+    <rect x="181" y="173" width="152" height="48" rx="7" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+    <text x="257" y="192" textAnchor="middle" fontSize="12" fill="currentColor">Sparse Retrieval</text>
+    <text x="257" y="208" textAnchor="middle" fontSize="10" fill="currentColor">BM25 / Elasticsearch</text>
+    <path d="M83 221 V234 H170 V248 M257 221 V234 H170" fill="none" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="248" width="210" height="34" rx="7" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+    <text x="170" y="269" textAnchor="middle" fontSize="12" fill="currentColor">Fusion · Reranking · Filtering</text>
+    <path d="M170 282 V299" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="299" width="210" height="34" rx="7" fill="#8b5cf6" fillOpacity=".12" stroke="#8b5cf6"/>
+    <text x="170" y="320" textAnchor="middle" fontSize="12" fill="currentColor">Context Assembly / LangGraph</text>
+    <path d="M170 333 V350" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="350" width="210" height="34" rx="7" fill="#3b82f6" fillOpacity=".12" stroke="#3b82f6"/>
+    <text x="170" y="371" textAnchor="middle" fontSize="12" fill="currentColor">LLM · Grounded Generation</text>
+    <path d="M170 384 V401" stroke="currentColor" opacity=".6"/>
+    <rect x="65" y="401" width="210" height="34" rx="7" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+    <text x="170" y="422" textAnchor="middle" fontSize="12" fill="currentColor">Validated Answer + Citations</text>
+    <text x="170" y="452" textAnchor="middle" fontSize="10" fill="currentColor" opacity=".7">Caching · Evaluation · Observability · Security</text>
+  </svg>
+</card></script></div>
+<h1 id="ov-3-2-complete-course-roadmap">2. Complete course roadmap</h1>
+<h2 id="ov-4-phase-1-rag-fundamentals">Phase 1 — RAG fundamentals</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">01</title></box>
+    <box flex=1>
+      **Introduction to RAG**
+
+      - What is RAG and why is it required?
+      - LLM limitations and hallucinations
+      - Parametric vs non-parametric knowledge
+      - RAG vs fine-tuning vs prompt engineering
+      - Closed-book vs open-book question answering
+      - Indexing, retrieval and generation
+      - Naive, advanced and modular RAG
+      - First RAG implementation using Python
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">02</title></box>
+    <box flex=1>
+      **Information Retrieval Fundamentals**
+
+      - Information retrieval architecture
+      - Inverted indexes and posting lists
+      - Boolean retrieval
+      - Lexical vs semantic search
+      - Sparse vs dense retrieval
+      - Precision, recall and relevance
+      - Ranking and relevance scoring
+      - Information retrieval from scratch
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">03</title></box>
+    <box flex=1>
+      **Text Embeddings — Zero to Advanced**
+
+      - Word, sentence and document embeddings
+      - Word2Vec, GloVe and contextual embeddings
+      - Transformer-based embeddings
+      - Bi-encoders vs cross-encoders
+      - Embedding dimensions and normalization
+      - Hugging Face, BGE, E5, OpenAI and Vertex AI
+      - Multilingual embeddings
+      - Domain-specific embedding models
+      - Embedding model selection and benchmarking
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">04</title></box>
+    <box flex=1>
+      **Vector Mathematics and Similarity Search**
+
+      - Vectors and vector spaces
+      - Dot product and cosine similarity
+      - Euclidean and Manhattan distance
+      - L2 normalization
+      - High-dimensional vector spaces
+      - Curse of dimensionality
+      - Exact nearest-neighbor search
+      - Approximate nearest-neighbor search
+      - NumPy implementations and benchmarks
+    </box>
+  </row>
+</box></script></div>
+<h2 id="ov-5-phase-2-document-ingestion-and-processing">Phase 2 — Document ingestion and processing</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">05</title></box>
+    <box flex=1>
+      **Document Loading and Data Ingestion**
+
+      - PDF, DOCX, CSV, Excel, JSON and HTML
+      - Website crawling and scraping
+      - APIs and database ingestion
+      - Google Drive, SharePoint, Jira and GitHub connectors
+      - Batch vs streaming ingestion
+      - Incremental synchronization
+      - Document versioning
+      - Content hashing and deduplication
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">06</title></box>
+    <box flex=1>
+      **Advanced Document Parsing and OCR**
+
+      - PDF internal structure
+      - Scanned vs digital documents
+      - OCR and layout detection
+      - PyMuPDF, Docling and Unstructured
+      - Tables, images and mathematical equations
+      - Header and footer removal
+      - Telugu, Marathi, Tamil and Hindi processing
+      - Translation pipelines
+      - Parsing quality evaluation
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">07</title></box>
+    <box flex=1>
+      **Text Chunking Strategies**
+
+      - Character-based chunking
+      - Token-based chunking
+      - Fixed-size and sliding-window chunking
+      - Recursive character splitting
+      - Sentence and paragraph chunking
+      - Semantic chunking
+      - Structure-aware chunking
+      - Parent-child chunking
+      - Late chunking and contextual chunking
+      - Chunk size and overlap optimization
+      - Chunking evaluation
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">08</title></box>
+    <box flex=1>
+      **Metadata Engineering and Indexing Pipelines**
+
+      - Document and chunk identifiers
+      - Metadata schema design
+      - Source URLs and page numbers
+      - Tenant, department and state metadata
+      - Access control lists
+      - Temporal metadata
+      - Data lineage and provenance
+      - Idempotent indexing
+      - Update and deletion propagation
+      - Production ingestion pipelines
+    </box>
+  </row>
+</box></script></div>
+<h2 id="ov-6-phase-3-vector-databases-and-search-engines">Phase 3 — Vector databases and search engines</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">09</title></box>
+    <box flex=1>
+      **Vector Database Fundamentals**
+
+      - Vector database architecture
+      - Vector storage and indexing
+      - Collections and partitions
+      - Metadata filtering
+      - CRUD operations
+      - Consistency models
+      - Replication and sharding
+      - Vector database vs traditional database
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">10</title></box>
+    <box flex=1>
+      **Vector Indexing Algorithms**
+
+      - FLAT and brute-force search
+      - HNSW graph internals
+      - IVF and clustering
+      - Product quantization
+      - Scalar quantization
+      - IVF_FLAT and IVF_PQ
+      - Disk-based ANN and DiskANN concepts
+      - Index construction and search complexity
+      - HNSW M, efConstruction and efSearch
+      - Recall, memory and latency trade-offs
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">11</title></box>
+    <box flex=1>
+      **Milvus — Zero to Production**
+
+      - Milvus internal architecture
+      - Local Docker setup
+      - PyMilvus
+      - Collections, schemas and partitions
+      - Dense and sparse vectors
+      - HNSW and IVF indexes
+      - Hybrid search
+      - Metadata filtering
+      - Multi-tenancy
+      - Distributed deployment
+      - Backup, recovery and performance tuning
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">12</title></box>
+    <box flex=1>
+      **Other Vector Databases and Search Engines**
+
+      - FAISS
+      - ChromaDB
+      - Qdrant
+      - Weaviate
+      - Pinecone
+      - PostgreSQL pgvector
+      - Elasticsearch and OpenSearch
+      - Redis vector search
+      - Google Vertex AI Vector Search
+      - Database selection and comparative benchmarking
+    </box>
+  </row>
+</box></script></div>
+<h2 id="ov-7-phase-4-advanced-retrieval-engineering">Phase 4 — Advanced retrieval engineering</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">13</title></box>
+    <box flex=1>
+      **Sparse Retrieval — TF-IDF and BM25**
+
+      - Bag of Words
+      - Term frequency and inverse document frequency
+      - TF-IDF mathematics
+      - BM25 mathematics
+      - Document length normalization
+      - BM25 parameter tuning
+      - BM25 implementation from scratch
+      - SPLADE and learned sparse retrieval
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">14</title></box>
+    <box flex=1>
+      **Dense Retrieval and Semantic Search**
+
+      - Query and document embeddings
+      - Dual-encoder architecture
+      - Contrastive learning
+      - Semantic similarity
+      - Top-K retrieval
+      - Similarity thresholds
+      - Metadata pre-filtering and post-filtering
+      - Multi-vector retrieval
+      - ColBERT and late interaction
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">15</title></box>
+    <box flex=1>
+      **Hybrid Retrieval**
+
+      - Dense + sparse retrieval
+      - Parallel retrieval execution
+      - Score normalization
+      - Weighted score fusion
+      - Reciprocal Rank Fusion (RRF)
+      - Dynamic retrieval weights
+      - Hybrid search using Milvus
+      - Hybrid search evaluation
+      - Production implementation
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">16</title></box>
+    <box flex=1>
+      **Reranking and Retrieval Optimization**
+
+      - First-stage vs second-stage retrieval
+      - Bi-encoder vs cross-encoder reranking
+      - Cohere and BGE rerankers
+      - LLM-based reranking
+      - Pointwise, pairwise and listwise ranking
+      - Maximal Marginal Relevance (MMR)
+      - Diversity and redundancy removal
+      - Dynamic Top-K selection
+      - Reranking latency optimization
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">17</title></box>
+    <box flex=1>
+      **Query Understanding and Transformation**
+
+      - Query rewriting
+      - Query expansion
+      - Multi-query retrieval
+      - HyDE (Hypothetical Document Embeddings)
+      - Step-back prompting
+      - Query decomposition
+      - Query classification and routing
+      - Conversational query rewriting
+      - Self-query retrieval
+      - Multi-hop retrieval
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">18</title></box>
+    <box flex=1>
+      **Context Engineering**
+
+      - Context window management
+      - Token budgeting
+      - Context compression
+      - Extractive vs abstractive compression
+      - Lost-in-the-middle problem
+      - Context ordering
+      - Parent document retrieval
+      - Sentence-window retrieval
+      - Context deduplication
+      - Contextual retrieval
+      - Citation-preserving context assembly
+    </box>
+  </row>
+</box></script></div>
+<h3 id="ov-8-interactive-example-hybrid-retrieval">Interactive example: Hybrid retrieval</h3>
+<p>Adjust the semantic and keyword search weights to understand how hybrid retrieval changes document rankings.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [weight,setWeight] = DIL.useState(60)}
+{@body const docs=[{name:"Government pension eligibility",dense:.92,sparse:.58},{name:"Pension scheme application form",dense:.72,sparse:.95},{name:"Retirement financial planning",dense:.83,sparse:.22},{name:"Government housing scheme",dense:.42,sparse:.35}]}
+{@body const ranked=docs.map(d=>({...d,score:d.dense*weight/100+d.sparse*(100-weight)/100})).sort((a,b)=>b.score-a.score)}
+<card gap={3}>
+  <caption>Example query: How can I apply for a government pension?</caption>
+  <row>
+    <text color="secondary" size="sm">Dense retrieval weight</text>
+    <spacer/>
+    **{weight}%**
+  </row>
+  <slider min={0} max={100} step={5} value={weight} onChange={setWeight}/>
+  <row>
+    <caption>BM25 weight</caption>
+    <spacer/>
+    **{100-weight}%**
+  </row>
+  <divider/>
+  {#each ranked as d,i}
+    <box gap={1}>
+      <row>
+        <text size="sm">{i+1}. {d.name}</text>
+        <spacer/>
+        <text weight="medium" tabularNums>{d.score.toFixed(3)}</text>
+      </row>
+      <box height={9} radius="full" background="surface-tertiary">
+        <box height={9} radius="full" background="#0d9488" width={`${d.score*100}%`}/>
+      </box>
+      <caption>Dense: {d.dense.toFixed(2)} · Sparse: {d.sparse.toFixed(2)}</caption>
+    </box>
+  {/each}
+  <caption>Illustrative normalized scores, not actual search benchmarks. Production systems must calibrate scores or use rank-based fusion.</caption>
+</card></script></div>
+<h2 id="ov-9-phase-5-generation-and-rag-frameworks">Phase 5 — Generation and RAG frameworks</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">19</title></box>
+    <box flex=1>
+      **LLM Generation and Prompt Engineering for RAG**
+
+      - Grounded prompt design
+      - System, user and context messages
+      - Few-shot prompting
+      - Structured outputs
+      - Pydantic validation
+      - Citation generation and verification
+      - Hallucination mitigation
+      - Abstention and out-of-scope handling
+      - Streaming responses
+      - Model selection and fallback
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">20</title></box>
+    <box flex=1>
+      **RAG Implementation from Scratch**
+
+      - Custom document loader
+      - Custom chunker
+      - Embedding interface
+      - Vector store abstraction
+      - Retriever interface
+      - Hybrid search implementation
+      - Reranking pipeline
+      - Prompt builder
+      - LLM provider abstraction
+      - Async Python implementation
+      - Unit and integration testing
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">21</title></box>
+    <box flex=1>
+      **LangChain RAG — Zero to Production**
+
+      - Document loaders and splitters
+      - Embeddings and vector stores
+      - Retriever interfaces
+      - LCEL and Runnables
+      - RunnableParallel
+      - Retrieval chains
+      - Conversational RAG
+      - History-aware retrieval
+      - Async execution and streaming
+      - LangSmith integration
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">22</title></box>
+    <box flex=1>
+      **LlamaIndex, Haystack and Managed RAG**
+
+      - LlamaIndex documents, nodes and indexes
+      - Query engines and retrievers
+      - Response synthesizers
+      - Haystack pipelines and components
+      - Vertex AI RAG Engine
+      - Vertex AI Search and Gemini Enterprise
+      - Amazon Bedrock Knowledge Bases
+      - Framework comparison
+      - Managed vs self-hosted RAG
+    </box>
+  </row>
+</box></script></div>
+<h2 id="ov-10-phase-6-advanced-and-agentic-rag-architectures">Phase 6 — Advanced and Agentic RAG architectures</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">23</title></box>
+    <box flex=1>
+      **Advanced RAG Design Patterns**
+
+      - Naive RAG
+      - Advanced RAG
+      - Modular RAG
+      - Recursive RAG
+      - Iterative RAG
+      - Hierarchical RAG
+      - RAG Fusion
+      - Corrective RAG (CRAG)
+      - Self-RAG
+      - Adaptive RAG
+      - FLARE
+      - RAPTOR
+      - Long-context RAG
+      - Cache-Augmented Generation (CAG)
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">24</title></box>
+    <box flex=1>
+      **GraphRAG and Knowledge Graphs**
+
+      - Graph theory fundamentals
+      - Entities and relationships
+      - Knowledge graph construction
+      - Neo4j and Cypher
+      - Entity extraction and resolution
+      - Community detection
+      - Microsoft GraphRAG concepts
+      - Local vs global graph search
+      - Multi-hop reasoning
+      - Vector search + graph search
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">25</title></box>
+    <box flex=1>
+      **Multimodal RAG**
+
+      - Text, image, audio and video retrieval
+      - CLIP embeddings
+      - Vision-language models
+      - Image and table retrieval
+      - Visual document understanding
+      - ColPali-style document retrieval
+      - Multimodal vector databases
+      - Multimodal context generation
+      - Multimodal evaluation
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">26</title></box>
+    <box flex=1>
+      **Structured Data RAG and Text-to-SQL**
+
+      - Structured vs unstructured retrieval
+      - Database schema retrieval
+      - Text-to-SQL generation
+      - SQL validation
+      - Read-only execution
+      - PostgreSQL integration
+      - Row-level security
+      - Table question answering
+      - Combining SQL and vector retrieval
+      - Analytical RAG
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">27</title></box>
+    <box flex=1>
+      **Agentic RAG with LangGraph**
+
+      - Agentic RAG vs traditional RAG
+      - ReAct-based retrieval
+      - Planner and executor architecture
+      - Retrieval agents
+      - Supervisor and worker agents
+      - Query routing agents
+      - Document grading agents
+      - Hallucination checking
+      - Dynamic retrieval loops
+      - Conditional edges
+      - Checkpointing and persistence
+      - Human-in-the-loop
+      - Loop termination and failure handling
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">28</title></box>
+    <box flex=1>
+      **Conversational RAG, Memory and MCP**
+
+      - Short-term and long-term memory
+      - Conversation history
+      - Semantic memory
+      - Memory retrieval
+      - PostgreSQL checkpointing
+      - Redis session management
+      - MCP-based retrieval tools
+      - Dynamic tool selection
+      - Agent-to-agent communication
+      - Memory isolation and privacy
+    </box>
+  </row>
+</box></script></div>
+<h3 id="ov-11-traditional-rag-vs-agentic-rag">Traditional RAG vs Agentic RAG</h3>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><grid columns={2} gap={2}>
+  <grid-item>
+    <card gap={1}>
+      **Traditional RAG**
+      <svg viewBox="0 0 150 235" width="100%">
+        {#each ["User query","Retrieve","Rerank","Generate","Answer"] as t,i}
+          <rect x="15" y={5+i*46} width="120" height="30" rx="5" fill="#3b82f6" fillOpacity=".1" stroke="#3b82f6"/>
+          <text x="75" y={24+i*46} textAnchor="middle" fontSize="11" fill="currentColor">{t}</text>
+          {#if i!==4}<path d={`M75 ${35+i*46} v16 l-3 -5 m3 5 l3 -5`} stroke="currentColor" fill="none" opacity=".6"/>{/if}
+        {/each}
+      </svg>
+      <caption>Predetermined retrieval workflow.</caption>
+    </card>
+  </grid-item>
+  <grid-item>
+    <card gap={1}>
+      **Agentic RAG**
+      <svg viewBox="0 0 150 235" width="100%">
+        <rect x="15" y="5" width="120" height="30" rx="5" fill="#8b5cf6" fillOpacity=".12" stroke="#8b5cf6"/>
+        <text x="75" y="24" textAnchor="middle" fontSize="11" fill="currentColor">User query</text>
+        <path d="M75 35 V48" stroke="currentColor"/>
+        <rect x="15" y="48" width="120" height="30" rx="5" fill="#8b5cf6" fillOpacity=".12" stroke="#8b5cf6"/>
+        <text x="75" y="67" textAnchor="middle" fontSize="11" fill="currentColor">Plan / Retrieve</text>
+        <path d="M75 78 V90" stroke="currentColor"/>
+        <path d="M75 90 L135 120 L75 150 L15 120 Z" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+        <text x="75" y="117" fontSize="10" textAnchor="middle" fill="currentColor">Evidence</text>
+        <text x="75" y="129" fontSize="10" textAnchor="middle" fill="currentColor">sufficient?</text>
+        <path d="M135 120 H145 V63 H135 l5 -3 m-5 3 l5 3" fill="none" stroke="#d97706"/>
+        <text x="137" y="104" textAnchor="end" fontSize="9" fill="#d97706">No</text>
+        <path d="M75 150 V168" stroke="currentColor"/>
+        <text x="83" y="161" fontSize="9" fill="#16a34a">Yes</text>
+        <rect x="15" y="168" width="120" height="26" rx="5" fill="#8b5cf6" fillOpacity=".12" stroke="#8b5cf6"/>
+        <text x="75" y="185" textAnchor="middle" fontSize="11" fill="currentColor">Generate / Verify</text>
+        <path d="M75 194 V205" stroke="currentColor"/>
+        <rect x="15" y="205" width="120" height="26" rx="5" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+        <text x="75" y="222" textAnchor="middle" fontSize="11" fill="currentColor">Answer</text>
+      </svg>
+      <caption>Dynamic decisions and bounded retrieval loops.</caption>
+    </card>
+  </grid-item>
+</grid></script></div>
+<h2 id="ov-12-phase-7-rag-evaluation-and-quality-engineering">Phase 7 — RAG evaluation and quality engineering</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">29</title></box>
+    <box flex=1>
+      **Retrieval Evaluation Metrics**
+
+      - Precision@K
+      - Recall@K
+      - Hit Rate
+      - Mean Reciprocal Rank (MRR)
+      - Mean Average Precision (MAP)
+      - DCG and NDCG
+      - Context precision and recall
+      - Ground-truth datasets
+      - Manual mathematical calculations
+      - Python implementations from scratch
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">30</title></box>
+    <box flex=1>
+      **Generation Evaluation and RAGAS**
+
+      - Faithfulness
+      - Answer relevancy
+      - Answer correctness
+      - Groundedness
+      - Citation accuracy and completeness
+      - Hallucination detection
+      - LLM-as-a-judge
+      - RAGAS
+      - DeepEval and TruLens
+      - LangSmith evaluation
+      - Human evaluation and judge calibration
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">31</title></box>
+    <box flex=1>
+      **Continuous Evaluation and Experimentation**
+
+      - Offline vs online evaluation
+      - Golden datasets
+      - Synthetic test generation
+      - Regression testing
+      - A/B testing
+      - Shadow deployment
+      - Embedding and chunking experiments
+      - Retrieval and reranking experiments
+      - Evaluation CI/CD pipelines
+      - Quality gates and feedback loops
+      - Data and quality drift
+    </box>
+  </row>
+</box></script></div>
+<h2 id="ov-13-phase-8-production-rag-engineering">Phase 8 — Production RAG engineering</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">32</title></box>
+    <box flex=1>
+      **Production RAG Architecture with FastAPI**
+
+      - Clean Architecture
+      - Ports and Adapters
+      - Microservices vs modular monolith
+      - Ingestion service
+      - Embedding service
+      - Retrieval service
+      - Generation service
+      - Evaluation service
+      - AsyncIO and parallel retrieval
+      - Kafka-based ingestion
+      - PostgreSQL, Redis and Milvus
+      - SSE and WebSocket streaming
+      - Complete file-by-file implementation
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">33</title></box>
+    <box flex=1>
+      **RAG Security and Multi-Tenancy**
+
+      - OAuth2 and JWT
+      - RBAC and ABAC
+      - Document-level access control
+      - Tenant isolation
+      - Citizen vs officer access
+      - Metadata-based authorization
+      - Prompt injection and indirect prompt injection
+      - Data poisoning
+      - PII detection and redaction
+      - Sensitive data leakage prevention
+      - Secure caching
+      - Encryption and audit logging
+      - Adversarial testing
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">34</title></box>
+    <box flex=1>
+      **Performance Optimization and Caching**
+
+      - End-to-end latency analysis
+      - p50, p95 and p99 latency
+      - Time to first token
+      - Embedding batching
+      - Async parallel retrieval
+      - Query and embedding caching
+      - Semantic caching
+      - Retrieval and response caching
+      - Cache invalidation
+      - Connection pooling
+      - GPU inference optimization
+      - Load testing with Locust and k6
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">35</title></box>
+    <box flex=1>
+      **Scalability, Reliability and Cost Optimization**
+
+      - Horizontal and vertical scaling
+      - High availability
+      - Vector database sharding
+      - Replication
+      - Backpressure and rate limiting
+      - Retry with exponential backoff
+      - Circuit breakers
+      - Dead-letter queues
+      - Idempotency
+      - Graceful degradation
+      - Model routing
+      - Token and infrastructure cost optimization
+      - Capacity planning
+      - Disaster recovery
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">36</title></box>
+    <box flex=1>
+      **RAG Observability and Production Troubleshooting**
+
+      - Structured logging
+      - Correlation and trace IDs
+      - OpenTelemetry
+      - Prometheus and Grafana
+      - LangSmith tracing
+      - Retrieval quality monitoring
+      - Token and cost monitoring
+      - SLI, SLO and SLA
+      - Production incident investigation
+      - Alerting and runbooks
+      - Debugging poor retrieval and hallucinations
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">37</title></box>
+    <box flex=1>
+      **Cloud Deployment and MLOps/LLMOps**
+
+      - Docker and Docker Compose
+      - Kubernetes
+      - GKE and Cloud Run
+      - AWS ECS and EKS
+      - Managed vector databases
+      - Terraform
+      - GitHub Actions
+      - Cloud Build and ArgoCD
+      - Secret management
+      - Model and embedding versioning
+      - Blue-green and canary deployments
+      - Index migration and rollback
+      - Production release strategies
+    </box>
+  </row>
+</box></script></div>
+<h3 id="ov-14-interactive-example-rag-latency-optimization">Interactive example: RAG latency optimization</h3>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [parallel,setParallel]=DIL.useState(true)}
+{@body const [cached,setCached]=DIL.useState(false)}
+{@body const [rerank,setRerank]=DIL.useState(true)}
+{@body const stages=[{name:"Query processing",ms:50},{name:"Embedding",ms:cached?10:150},{name:"Retrieval",ms:parallel?180:300},{name:"Reranking",ms:rerank?200:0},{name:"LLM generation",ms:800}]}
+{@body const total=stages.reduce((s,x)=>s+x.ms,0)}
+<card gap={3}>
+  <caption>Illustrative end-to-end latency simulator</caption>
+  <title size="2xl" tabularNums>{(total/1000).toFixed(2)} seconds</title>
+  {#each stages as s}
+    <box gap={1}>
+      <row>
+        <text size="sm">{s.name}</text>
+        <spacer/>
+        <text size="sm" tabularNums>{s.ms} ms</text>
+      </row>
+      <box height={10} background="surface-tertiary" radius="full">
+        <box height={10} background="#3b82f6" radius="full" width={`${s.ms/800*100}%`}/>
+      </box>
+    </box>
+  {/each}
+  <divider/>
+  <checkbox checked={parallel} onChange={setParallel}>Parallel dense and sparse retrieval</checkbox>
+  <checkbox checked={cached} onChange={setCached}>Embedding cache hit</checkbox>
+  <checkbox checked={rerank} onChange={setRerank}>Enable reranking</checkbox>
+  <caption>Simulated latency reduction from sequential, uncached baseline: {((1500-total)/1500*100).toFixed(1)}%. Disabling reranking may reduce answer quality. These are illustrative timings, not measured production results.</caption>
+</card></script></div>
+<h2 id="ov-15-phase-9-research-capstone-and-interview-mastery">Phase 9 — Research, capstone and interview mastery</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" gap={3}>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">38</title></box>
+    <box flex=1>
+      **Advanced RAG Research and Model Optimization**
+
+      - Original RAG paper
+      - RAG-Sequence vs RAG-Token
+      - Dense Passage Retrieval (DPR)
+      - REALM and RETRO
+      - Retrieval-aware fine-tuning (RAFT)
+      - Embedding model fine-tuning
+      - Hard-negative mining
+      - Reranker fine-tuning
+      - Knowledge distillation
+      - Long-context LLMs vs RAG
+      - Retrieval-augmented model training
+      - Research paper implementation and analysis
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">39</title></box>
+    <box flex=1>
+      **Enterprise Production Capstone Projects**
+
+      - Complete AgentSpace-style knowledge platform
+      - Multilingual government document ingestion
+      - Citizen and officer access separation
+      - Hybrid retrieval and reranking
+      - Agentic RAG with LangGraph
+      - MCP-based enterprise connectors
+      - Multi-tenant architecture
+      - Evaluation and observability
+      - Scalability and security testing
+      - Kubernetes deployment
+      - Architecture documentation
+      - Complete production-grade source code
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <box background="surface-tertiary" radius="md" size="36px" align=center justify=center><title size="lg">40</title></box>
+    <box flex=1>
+      **Senior-Level Interview Masterclass**
+
+      - 200+ interview questions and answers
+      - RAG fundamentals and internals
+      - Mathematical questions
+      - Python coding problems
+      - Vector database questions
+      - Retrieval optimization scenarios
+      - System design interviews
+      - Production incident scenarios
+      - Security and multi-tenancy
+      - Cost and performance optimization
+      - AgentSpace project explanation
+      - Mock interviews
+      - Complete 40-module revision cheat sheet
+      - Final production mastery assessment
+    </box>
+  </row>
+</box></script></div>
+<h1 id="ov-16-3-important-rag-architectures-to-master">3. Important RAG architectures to master</h1>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Primary purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive RAG</td>
+<td>Basic retrieval and generation</td>
+</tr>
+<tr>
+<td>Advanced RAG</td>
+<td>Improve retrieval and context quality</td>
+</tr>
+<tr>
+<td>Modular RAG</td>
+<td>Replaceable pipeline components</td>
+</tr>
+<tr>
+<td>Hybrid RAG</td>
+<td>Keyword + semantic search</td>
+</tr>
+<tr>
+<td>Corrective RAG</td>
+<td>Correct poor retrieval</td>
+</tr>
+<tr>
+<td>Self-RAG</td>
+<td>Retrieval and generation with self-reflection</td>
+</tr>
+<tr>
+<td>Adaptive RAG</td>
+<td>Select strategy based on query complexity</td>
+</tr>
+<tr>
+<td>Agentic RAG</td>
+<td>Dynamic planning and retrieval</td>
+</tr>
+<tr>
+<td>GraphRAG</td>
+<td>Relationship-based knowledge retrieval</td>
+</tr>
+<tr>
+<td>Multimodal RAG</td>
+<td>Images, text, audio and other modalities</td>
+</tr>
+<tr>
+<td>Conversational RAG</td>
+<td>Context-aware conversations</td>
+</tr>
+<tr>
+<td>Hierarchical RAG</td>
+<td>Multi-level document retrieval</td>
+</tr>
+<tr>
+<td>Recursive RAG</td>
+<td>Retrieve across linked information</td>
+</tr>
+<tr>
+<td>RAPTOR</td>
+<td>Hierarchical tree-based summaries</td>
+</tr>
+<tr>
+<td>SQL RAG</td>
+<td>Structured database question answering</td>
+</tr>
+<tr>
+<td>Federated RAG</td>
+<td>Search across distributed knowledge sources</td>
+</tr>
+<tr>
+<td>Temporal RAG</td>
+<td>Time-sensitive knowledge retrieval</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="ov-17-4-technology-stack">4. Technology stack</h1>
+<p>We will use open-source and locally runnable components wherever practical, with optional paid APIs and cloud deployment.</p>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Technologies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Programming</td>
+<td>Python 3.14</td>
+</tr>
+<tr>
+<td>Package management</td>
+<td>uv</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>FastAPI, Pydantic</td>
+</tr>
+<tr>
+<td>Mathematics</td>
+<td>NumPy, SciPy</td>
+</tr>
+<tr>
+<td>NLP</td>
+<td>NLTK, spaCy, scikit-learn</td>
+</tr>
+<tr>
+<td>Deep learning</td>
+<td>PyTorch, Transformers</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>Sentence Transformers, BGE, E5, Vertex AI</td>
+</tr>
+<tr>
+<td>Vector database</td>
+<td>Milvus, FAISS, pgvector, Qdrant</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>BM25, Elasticsearch</td>
+</tr>
+<tr>
+<td>Reranking</td>
+<td>BGE, Cohere, cross-encoders</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Gemini, OpenAI, local models</td>
+</tr>
+<tr>
+<td>Local inference</td>
+<td>Ollama, vLLM</td>
+</tr>
+<tr>
+<td>RAG frameworks</td>
+<td>LangChain, LlamaIndex, Haystack</td>
+</tr>
+<tr>
+<td>Agent framework</td>
+<td>LangGraph, Google ADK</td>
+</tr>
+<tr>
+<td>Knowledge graph</td>
+<td>Neo4j</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>Caching</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Kafka</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>RAGAS, LangSmith, DeepEval</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Pytest, Locust, k6</td>
+</tr>
+<tr>
+<td>Code quality</td>
+<td>Ruff, mypy</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Prometheus, Grafana, OpenTelemetry</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>Docker, Kubernetes, Terraform</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>GCP, AWS</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>GitHub Actions, ArgoCD</td>
+</tr>
+</tbody>
+</table></div>
+<p>Python 3.14 will be the preferred version. Where a native ML dependency does not support it, we will use a compatible Python environment rather than force incompatible packages.</p>
+<h1 id="ov-18-5-practical-projects">5. Practical projects</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box gap={3}>
+  <row align=start>
+    <icon name="file-text" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 1: RAG from scratch**
+
+      Implement embeddings, cosine similarity, document retrieval and answer generation without a RAG framework.
+      <caption>Beginner</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="files" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 2: Intelligent PDF chatbot**
+
+      Upload multiple PDFs, perform OCR, chunk documents and generate answers with page-level citations.
+      <caption>Beginner to intermediate</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="search" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 3: Hybrid search engine**
+
+      Build BM25 + Milvus + RRF + cross-encoder reranking with retrieval benchmarking.
+      <caption>Intermediate</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="network" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 4: Knowledge Graph RAG**
+
+      Build a Neo4j-based knowledge graph and combine graph reasoning with vector retrieval.
+      <caption>Advanced</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="image" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 5: Multimodal RAG**
+
+      Retrieve information from text, images, tables and scanned documents.
+      <caption>Advanced</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="bot" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 6: Agentic RAG assistant**
+
+      Build a LangGraph-based assistant with query routing, dynamic retrieval, self-correction and memory.
+      <caption>Advanced</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="chart-no-axes-combined" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 7: RAG evaluation platform**
+
+      Compare chunking strategies, embedding models, vector indexes, rerankers, LLMs, latency and cost.
+      <caption>Production</caption>
+    </box>
+  </row>
+  <divider/>
+  <row align=start>
+    <icon name="building-2" size="2xl" color="secondary"/>
+    <box flex=1 gap=1>
+      **Project 8: Enterprise Government Knowledge Platform**
+
+      Rebuild an AgentSpace-style platform with multilingual ingestion, citizen and officer roles, multi-tenancy, hybrid retrieval, agents, evaluation, caching and cloud deployment.
+      <caption>Architect level — final capstone</caption>
+    </box>
+  </row>
+</box></script></div>
+<h1 id="ov-19-6-recommended-learning-schedule">6. Recommended learning schedule</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={3}>
+  {#each [{n:"Week 1",t:"RAG and mathematical fundamentals",m:"Modules 1–4",h:16},{n:"Week 2",t:"Document ingestion and chunking",m:"Modules 5–8",h:18},{n:"Week 3",t:"Vector databases and indexing",m:"Modules 9–12",h:20},{n:"Week 4",t:"Advanced retrieval engineering",m:"Modules 13–18",h:24},{n:"Week 5",t:"Generation and frameworks",m:"Modules 19–22",h:16},{n:"Week 6",t:"Advanced and Agentic RAG",m:"Modules 23–28",h:24},{n:"Week 7",t:"Evaluation and experimentation",m:"Modules 29–31",h:14},{n:"Week 8",t:"Production engineering",m:"Modules 32–37",h:24},{n:"Week 9",t:"Research and capstone",m:"Modules 38–39",h:20},{n:"Week 10",t:"Interview and revision",m:"Module 40",h:12}] as w}
+    <box gap={1}>
+      <row>
+        **{w.n}**
+        <spacer/>
+        <caption>{w.h} hours</caption>
+      </row>
+      <text size="sm">{w.t}</text>
+      <box height={7} radius="full" background="surface-tertiary">
+        <box height={7} radius="full" background="#0d9488" width={`${w.h/24*100}%`}/>
+      </box>
+      <caption>{w.m}</caption>
+    </box>
+  {/each}
+  <divider/>
+  <row>
+    **Total estimated duration**
+    <spacer/>
+    **188 hours**
+  </row>
+</card></script></div>
+<h1 id="ov-20-7-how-we-will-study-every-module">7. How we will study every module</h1>
+<p>Every module will follow the same comprehensive learning structure:</p>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Learning approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Fundamentals and terminology</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Why the technology is required</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Internal architecture</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mathematical foundations</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Manual step-by-step calculations</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Interactive visual explanations</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Python implementation from scratch</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Framework-based implementation</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Real-world use cases</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Production best practices</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Performance and memory optimization</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Security considerations</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Common mistakes and debugging</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Practical coding exercises</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Senior-level interview questions</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Final revision cheat sheet</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="ov-21-8-course-progress-tracker">8. Course progress tracker</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const phases=[["RAG fundamentals","1–4",4],["Document ingestion","5–8",4],["Vector databases","9–12",4],["Advanced retrieval","13–18",6],["Generation and frameworks","19–22",4],["Advanced and Agentic RAG","23–28",6],["Evaluation","29–31",3],["Production engineering","32–37",6],["Research, capstone and interviews","38–40",3]]}
+{@body const [completed,setCompleted]=DIL.useState([])}
+{@body const count=phases.reduce((s,p,i)=>s+(completed.includes(i)?p[2]:0),0)}
+<card gap={3}>
+  <row align=center>
+    <box gap=1>
+      <caption>Course completion</caption>
+      <title size="2xl">{count} / 40</title>
+    </box>
+    <spacer/>
+    <title size="xl">{Math.round(count/40*100)}%</title>
+  </row>
+  <box height={10} radius="full" background="surface-tertiary">
+    <box height={10} radius="full" background="#16a34a" width={`${count/40*100}%`}/>
+  </box>
+  {#each phases as p,i}
+    <checkbox checked={completed.includes(i)} onChange={v=>setCompleted(old=>v?[...old,i]:old.filter(x=>x!==i))}>
+      <box gap=0>
+        <text weight="medium">{p[0]}</text>
+        <caption>Modules {p[1]}</caption>
+      </box>
+    </checkbox>
+  {/each}
+  <button block variant="outline" color="secondary" onClick={()=>setCompleted([])}>Reset progress</button>
+</card></script></div>
+<h1 id="ov-22-9-start-module-1">9. Start Module 1</h1>
+<p>Use the following prompt to begin our first detailed lesson.</p>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 1: Introduction to RAG</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-01.html">Open Module 1: Introduction to RAG →</a></div></div>
+<p><strong>Final objective:</strong> You should be able to build a RAG system without depending entirely on frameworks, explain every internal component mathematically and technically, diagnose production failures, optimize retrieval quality, scale enterprise applications and confidently handle Senior GenAI Engineer and AI Architect interviews.</p>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div></div>
+        <div><a href="module-01.html">Module 1: Introduction to RAG &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
