@@ -8017,7 +8017,7 @@ Its implementation coordinates interpreter execution using low-level synchroniza
 
 Important concepts include a lock-state flag, mutex protection, condition-variable signaling, ownership tracking, switch counters and requests for the current holder to yield.
 
-The CPython implementation contains internal functions such as `take_gil()` and `drop_gil()`\. citeturn655547search6
+The CPython implementation contains internal functions such as `take_gil()` and `drop_gil()`\. 
 
 ### 13.1 Simplified GIL structure
 
@@ -8103,7 +8103,7 @@ The real implementation is considerably more complex because it must coordinate 
 | Native extension code | Depends on implementation |
 | Interpreter-requested handoff | Released at appropriate execution points |
 
-Native code can detach its thread state while performing work that does not require Python object access. In conventional builds, this also permits another thread to acquire the GIL. Free-threaded builds still require thread-state management. citeturn655547search2
+Native code can detach its thread state while performing work that does not require Python object access. In conventional builds, this also permits another thread to acquire the GIL. Free-threaded builds still require thread-state management. 
 
 ### 14.2 Important: `await` does not directly release the GIL
 
@@ -8823,7 +8823,7 @@ Not every NumPy operation uses BLAS or OpenMP. These settings apply where the re
   
   Free-threaded Python becomes officially supported but remains optional. Python-level subinterpreter APIs and InterpreterPoolExecutor are introduced.
 
-Python 3.14's free-threaded support does not mean that the default CPython build has removed the GIL. citeturn655547search0turn655547search7
+Python 3.14's free-threaded support does not mean that the default CPython build has removed the GIL. 
 
 Official proposals: urlPEP 703https://peps.python.org/pep-0703/, urlPEP 684https://peps.python.org/pep-0684/, urlPEP 779https://peps.python.org/pep-0779/\.
 
@@ -8980,7 +8980,7 @@ def get_or_create(key):
 
 For a production cache, holding a global application lock during expensive computation can be undesirable. Consider per-key locks or a single-flight design.
 
-Python's free-threading guidance recommends explicit synchronization instead of depending on incidental container behavior. citeturn655547search9
+Python's free-threading guidance recommends explicit synchronization instead of depending on incidental container behavior. 
 
 ---
 
@@ -9006,13 +9006,13 @@ Certain GC phases require threads to reach a safe state so the collector can ins
 
 ### 28.4 Increased memory consumption
 
-Differences in object headers, allocation behavior and deferred reclamation can increase memory use compared with the conventional build. citeturn655547search11
+Differences in object headers, allocation behavior and deferred reclamation can increase memory use compared with the conventional build. 
 
 ### 28.5 Extension compatibility
 
 An incompatible C extension may cause the GIL to be enabled when imported into a free-threaded runtime.
 
-Native extensions must declare and implement free-threading compatibility correctly. citeturn655547search3
+Native extensions must declare and implement free-threading compatibility correctly. 
 
 Always test the GIL status after loading your application dependencies.
 
@@ -11177,7 +11177,7 @@ Daemon workers may be interrupted by interpreter shutdown before completing thei
 
 Avoid daemon-only execution for database transactions, payment processing, file writes, Kafka message processing, audit logging and important AI processing jobs.
 
-Daemon threads can be abandoned during interpreter finalization. Use explicitly managed non-daemon workers with shutdown signaling instead. citeturn413301view0
+Daemon threads can be abandoned during interpreter finalization. Use explicitly managed non-daemon workers with shutdown signaling instead. 
 
 ### 17.5 Daemon inheritance
 
@@ -12288,7 +12288,7 @@ thread = threading.Thread(
 
 ### 30.3 Python 3.14 behavior difference
 
-The default context inheritance setting differs between conventional and free-threaded CPython builds. The latter defaults to inheriting the context of the thread calling `start()`, while conventional builds normally begin with an empty context. citeturn413301view1
+The default context inheritance setting differs between conventional and free-threaded CPython builds. The latter defaults to inheriting the context of the thread calling `start()`, while conventional builds normally begin with an empty context. 
 
 Inspect the setting\:
 
@@ -15257,7 +15257,7 @@ This combines checking and acquisition into a single synchronization operation.
 
 A primitive Python Lock is not ownership-enforcing: a different thread may release it. Releasing an unlocked Lock raises `RuntimeError`\. Waiting-thread selection is not guaranteed to be FIFO.
 
-Python 3.14 also supports interrupting lock acquisition with signals on Windows, in addition to previously supported POSIX environments. citeturn538926search1
+Python 3.14 also supports interrupting lock acquisition with signals on Windows, in addition to previously supported POSIX environments. 
 
 Despite cross-thread release being permitted, conventional application designs should normally acquire and release locks in the same execution scope.
 
@@ -15420,7 +15420,7 @@ Recursion count
 
 [Release as A]
 
-Unlike a primitive Lock, RLock enforces ownership. Every successful acquisition must have a corresponding release by its owner. Python 3.14 adds the `RLock.locked()` inspection method. citeturn538926search1
+Unlike a primitive Lock, RLock enforces ownership. Every successful acquisition must have a corresponding release by its owner. Python 3.14 adds the `RLock.locked()` inspection method. 
 
 ## 22\. Practical example: Nested bank operations
 
@@ -16503,7 +16503,7 @@ Free-threaded CPython supports simultaneous Python execution across CPU cores.
 
 Important mechanisms include internal container synchronization, atomic reference-count management, biased and deferred reference counting and critical-section mechanisms.
 
-Python 3.14 documents operation-specific thread-safety guarantees for built-in containers in free-threaded mode. These guarantees should not be confused with atomicity across multiple operations. citeturn538926search0turn538926search3
+Python 3.14 documents operation-specific thread-safety guarantees for built-in containers in free-threaded mode. These guarantees should not be confused with atomicity across multiple operations. 
 
 ## 54\. Per-object locking
 
@@ -16566,7 +16566,7 @@ For senior Python engineers integrating native extensions, important considerati
 - CPython critical-section APIs assist extension-level synchronization.
 - Extensions must explicitly support free-threaded operation correctly.
 
-A free-threaded runtime still requires valid interpreter thread-state management when native threads call the Python C API. citeturn538926search10
+A free-threaded runtime still requires valid interpreter thread-state management when native threads call the Python C API. 
 
 ## 57\. Migration checklist
 
@@ -28404,7 +28404,7 @@ def worker():
 
 Production CPython additionally handles weak references, interpreter shutdown, initialization failures, worker finalization and reference cleanup.
 
-These internal components can be inspected in the urlCPython 3.14 thread pool sourcehttps://github.com/python/cpython/blob/3.14/Lib/concurrent/futures/thread.py\. citeturn978450view1
+These internal components can be inspected in the urlCPython 3.14 thread pool sourcehttps://github.com/python/cpython/blob/3.14/Lib/concurrent/futures/thread.py\. 
 
 ## 24\. Worker lifecycle
 
@@ -28866,7 +28866,7 @@ Notice how input generation is paced by result consumption.
 
 `chunksize` has no effect on ThreadPoolExecutor.
 
-The `buffersize` parameter was introduced in Python 3.14. citeturn978450view0
+The `buffersize` parameter was introduced in Python 3.14. 
 
 ## 43\. Choosing a buffer size
 
@@ -34348,7 +34348,7 @@ This is one of the most important version-specific changes in this module.
 
 The table describes normal platform defaults. `forkserver` availability also depends on operating system capabilities and environment requirements.
 
-Python 3.14 no longer uses `fork` as the default on any platform. citeturn909627view0
+Python 3.14 no longer uses `fork` as the default on any platform. 
 
 Check your actual environment\:
 
@@ -34647,7 +34647,7 @@ class BaseProcess:
             )
 ```
 
-This is explanatory pseudocode, not a verbatim replacement for CPython's implementation. The actual code also performs parent and daemon checks, cleanup and error handling. citeturn909627view1
+This is explanatory pseudocode, not a verbatim replacement for CPython's implementation. The actual code also performs parent and daemon checks, cleanup and error handling. 
 
 Python application → Process.start()
 
@@ -35936,7 +35936,7 @@ For standard function-to-result workflows, `ProcessPoolExecutor` simplifies exce
 | `kill()` | Sends SIGKILL | Equivalent forceful termination behavior |
 | `close()` | Releases Process resources | Releases Process resources |
 
-`interrupt()` was introduced in Python 3.14. citeturn909627view0
+`interrupt()` was introduced in Python 3.14. 
 
 ### terminate()
 
@@ -37908,7 +37908,7 @@ The implementation\:
 
 The consumer reconstructs the object after receiving its bytes.
 
-You can inspect these implementation details in CPython's `queues.py`\. citeturn273498view2
+You can inspect these implementation details in CPython's `queues.py`\. 
 
 ## 14\. Feeder thread
 
@@ -39124,7 +39124,7 @@ Worker process:
     Close
 ```
 
-On Windows, resource lifetime is managed through open handles; `unlink()` has no effect. On POSIX, explicit ownership and unlinking remain particularly important. citeturn273498view1
+On Windows, resource lifetime is managed through open handles; `unlink()` has no effect. On POSIX, explicit ownership and unlinking remain particularly important. 
 
 ---
 
@@ -39268,7 +39268,7 @@ shm = SharedMemory(
 
 This can be appropriate for an attaching process when an established owner already manages resource lifetime.
 
-Otherwise, separate resource trackers can prematurely remove a resource when one unrelated interpreter exits. Windows ignores this parameter. citeturn273498view1
+Otherwise, separate resource trackers can prematurely remove a resource when one unrelated interpreter exits. Windows ignores this parameter. 
 
 Use `track=False` only when you have an explicit cleanup owner.
 
