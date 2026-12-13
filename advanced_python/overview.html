@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Advanced Python Engineering — Course Overview &amp; Roadmap — Learning Visual</title>
+  <link rel="stylesheet" href="assets/advpy.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/advpy-runtime.js"></script>
+</head>
+<body data-slug="overview" data-title="Advanced Python Engineering — Course Overview &amp; Roadmap">
+  <nav class="lv-topbar" aria-label="Advanced Python navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../advanced_python.html">🚀 Advanced Python Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to Advanced Python module">
+        <option value="overview.html" selected>Advanced Python Engineering — Course Overview &amp; Roadmap</option>
+<option value="module-01.html">Module 1: CPython Architecture and Execution Model</option>
+<option value="module-02.html">Module 2: Python Object Model — Complete Deep Dive</option>
+<option value="module-03.html">Module 3: Advanced Memory Management</option>
+<option value="module-04.html">Module 4: Execution Model and Function Internals</option>
+<option value="module-05.html">Module 5: Advanced Python Import System</option>
+<option value="module-06.html">Module 6: Advanced Object-Oriented Programming</option>
+<option value="module-07.html">Module 7: Descriptors and Attribute Engineering</option>
+<option value="module-08.html">Module 8: Metaclasses and Metaprogramming</option>
+<option value="module-09.html">Module 9: Advanced Decorators and Functional Engineering</option>
+<option value="module-10.html">Module 10: Advanced Iterators, Generators and Lazy Evaluation</option>
+<option value="module-11.html">Module 11: Advanced Context Managers and Resource Lifecycle Engineering</option>
+<option value="module-12.html">Module 12: Advanced Python Typing and Type Engineering</option>
+<option value="module-13.html">Module 13: Advanced Introspection, Reflection and Dynamic Python Engineering</option>
+<option value="module-14.html">Module 14: Advanced Data Structures and CPython Collection Internals</option>
+<option value="module-15.html">Module 15: Advanced Python Profiling, Benchmarking and Performance Engineering</option>
+<option value="module-16.html">Module 16: Advanced Python Optimization and High-Performance Engineering</option>
+<option value="module-17.html">Module 17: Native Extensions and Python Interoperability</option>
+<option value="module-18.html">Module 18: Advanced Python Runtime Parallelism and Free-Threaded Engineering</option>
+<option value="module-19.html">Module 19: SOLID Principles and Advanced Software Design</option>
+<option value="module-20.html">Module 20: Creational Design Patterns</option>
+<option value="module-21.html">Module 21: Structural Design Patterns</option>
+<option value="module-22.html">Module 22: Behavioral Design Patterns</option>
+<option value="module-23.html">Module 23: Clean Architecture and Software Architecture Patterns</option>
+<option value="module-24.html">Module 24: Domain-Driven Design (DDD)</option>
+<option value="module-25.html">Module 25: Dependency Injection and Inversion of Control (DI &amp; IoC)</option>
+<option value="module-26.html">Module 26: Modular and Extensible Software Architecture</option>
+<option value="module-27.html">Module 27: Advanced Exception Handling and Error Engineering</option>
+<option value="module-28.html">Module 28: Reliability, Resilience and Fault-Tolerant Engineering</option>
+<option value="module-29.html">Module 29: Configuration Management, Environment Engineering and Secrets Management</option>
+<option value="module-30.html">Module 30: Advanced Logging, Observability and Monitoring</option>
+<option value="module-31.html">Module 31: Advanced Python Testing and Quality Engineering</option>
+<option value="module-32.html">Module 32: Advanced Python Security Engineering</option>
+<option value="module-33.html">Module 33: Advanced Python Debugging and Production Troubleshooting</option>
+<option value="module-34.html">Module 34: Advanced File Handling, Network I/O and Serialization Engineering</option>
+<option value="module-35.html">Module 35: Professional Python Library Development</option>
+<option value="module-36.html">Module 36: Advanced Packaging, Distribution and Dependency Management</option>
+<option value="module-37.html">Module 37: Professional CLI Development and Automation</option>
+<option value="module-38.html">Module 38: Professional SDK and Framework Development</option>
+<option value="module-39.html">Module 39: Code Quality, Refactoring and Engineering Leadership</option>
+<option value="module-40.html">Module 40: Advanced Python Production Capstone Projects</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-01.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (55)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#ov-1-advanced-python-engineering-zero-to-production">Advanced Python Engineering — Zero to Production</a></li>
+<li><a class="" href="#ov-2-1-complete-learning-roadmap">1. Complete learning roadmap</a></li>
+<li><a class="" href="#ov-3-phase-1-python-internals-and-execution-engineeri">Phase 1: Python internals and execution engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-4-module-1-cpython-architecture-and-execution-mode">Module 1: CPython architecture and execution model</a></li>
+<li><a class="lv-toc-h2" href="#ov-5-module-2-python-object-model">Module 2: Python object model</a></li>
+<li><a class="lv-toc-h2" href="#ov-6-module-3-advanced-memory-management">Module 3: Advanced memory management</a></li>
+<li><a class="lv-toc-h2" href="#ov-7-module-4-python-execution-and-function-internals">Module 4: Python execution and function internals</a></li>
+<li><a class="lv-toc-h2" href="#ov-8-module-5-python-import-system-internals">Module 5: Python import system internals</a></li>
+<li><a class="" href="#ov-9-phase-2-advanced-python-language-engineering">Phase 2: Advanced Python language engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-10-module-6-advanced-object-oriented-engineering">Module 6: Advanced object-oriented engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-11-module-7-descriptors-and-attribute-engineering">Module 7: Descriptors and attribute engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-12-module-8-metaclasses-and-metaprogramming">Module 8: Metaclasses and metaprogramming</a></li>
+<li><a class="lv-toc-h2" href="#ov-13-module-9-advanced-decorators-and-functional-engi">Module 9: Advanced decorators and functional engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-14-module-10-iterators-generators-and-lazy-computat">Module 10: Iterators, generators and lazy computation</a></li>
+<li><a class="lv-toc-h2" href="#ov-15-module-11-advanced-context-management">Module 11: Advanced context management</a></li>
+<li><a class="lv-toc-h2" href="#ov-16-module-12-advanced-typing-and-type-engineering">Module 12: Advanced typing and type engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-17-module-13-runtime-introspection-and-reflection">Module 13: Runtime introspection and reflection</a></li>
+<li><a class="" href="#ov-18-phase-3-performance-and-optimization-engineering">Phase 3: Performance and optimization engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-19-module-14-advanced-python-data-structures">Module 14: Advanced Python data structures</a></li>
+<li><a class="lv-toc-h2" href="#ov-20-module-15-performance-profiling-and-benchmarking">Module 15: Performance profiling and benchmarking</a></li>
+<li><a class="lv-toc-h2" href="#ov-21-module-16-advanced-performance-optimization">Module 16: Advanced performance optimization</a></li>
+<li><a class="lv-toc-h2" href="#ov-22-module-17-python-native-extensions-and-interoper">Module 17: Python native extensions and interoperability</a></li>
+<li><a class="lv-toc-h2" href="#ov-23-module-18-advanced-python-runtime-and-parallel-e">Module 18: Advanced Python runtime and parallel execution</a></li>
+<li><a class="" href="#ov-24-phase-4-software-architecture-and-design-enginee">Phase 4: Software architecture and design engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-25-module-19-solid-principles-in-production-python">Module 19: SOLID principles in production Python</a></li>
+<li><a class="lv-toc-h2" href="#ov-26-module-20-creational-design-patterns">Module 20: Creational design patterns</a></li>
+<li><a class="lv-toc-h2" href="#ov-27-module-21-structural-design-patterns">Module 21: Structural design patterns</a></li>
+<li><a class="lv-toc-h2" href="#ov-28-module-22-behavioral-design-patterns">Module 22: Behavioral design patterns</a></li>
+<li><a class="lv-toc-h2" href="#ov-29-module-23-clean-architecture-and-hexagonal-archi">Module 23: Clean architecture and hexagonal architecture</a></li>
+<li><a class="lv-toc-h2" href="#ov-30-module-24-domain-driven-design-ddd">Module 24: Domain-driven design (DDD)</a></li>
+<li><a class="lv-toc-h2" href="#ov-31-module-25-dependency-injection-and-inversion-of-">Module 25: Dependency injection and inversion of control</a></li>
+<li><a class="lv-toc-h2" href="#ov-32-module-26-modular-and-extensible-architecture">Module 26: Modular and extensible architecture</a></li>
+<li><a class="" href="#ov-33-phase-5-production-grade-python-engineering">Phase 5: Production-grade Python engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-34-module-27-advanced-exception-and-error-engineeri">Module 27: Advanced exception and error engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-35-module-28-reliability-and-resilience-patterns">Module 28: Reliability and resilience patterns</a></li>
+<li><a class="lv-toc-h2" href="#ov-36-module-29-configuration-and-secrets-management">Module 29: Configuration and secrets management</a></li>
+<li><a class="lv-toc-h2" href="#ov-37-module-30-logging-monitoring-and-observability">Module 30: Logging, monitoring and observability</a></li>
+<li><a class="lv-toc-h2" href="#ov-38-module-31-advanced-testing-engineering">Module 31: Advanced testing engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-39-module-32-python-security-engineering">Module 32: Python security engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-40-module-33-debugging-and-production-troubleshooti">Module 33: Debugging and production troubleshooting</a></li>
+<li><a class="lv-toc-h2" href="#ov-41-module-34-file-network-and-serialization-enginee">Module 34: File, network and serialization engineering</a></li>
+<li><a class="" href="#ov-42-phase-6-python-libraries-frameworks-and-develope">Phase 6: Python libraries, frameworks and developer tooling</a></li>
+<li><a class="lv-toc-h2" href="#ov-43-module-35-professional-python-library-developmen">Module 35: Professional Python library development</a></li>
+<li><a class="lv-toc-h2" href="#ov-44-module-36-advanced-packaging-and-dependency-mana">Module 36: Advanced packaging and dependency management</a></li>
+<li><a class="lv-toc-h2" href="#ov-45-module-37-cli-and-automation-engineering">Module 37: CLI and automation engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-46-module-38-sdk-and-framework-engineering">Module 38: SDK and framework engineering</a></li>
+<li><a class="lv-toc-h2" href="#ov-47-module-39-engineering-quality-and-technical-lead">Module 39: Engineering quality and technical leadership</a></li>
+<li><a class="" href="#ov-48-phase-7-production-capstone-projects">Phase 7: Production capstone projects</a></li>
+<li><a class="lv-toc-h2" href="#ov-49-module-40-build-a-production-grade-python-engine">Module 40: Build a production-grade Python engineering platform</a></li>
+<li><a class="" href="#ov-50-2-course-technology-stack">2. Course technology stack</a></li>
+<li><a class="" href="#ov-51-3-recommended-study-timeline">3. Recommended study timeline</a></li>
+<li><a class="" href="#ov-52-4-how-we-will-study-every-module">4. How we will study every module</a></li>
+<li><a class="" href="#ov-53-5-where-this-course-fits-into-your-overall-roadm">5. Where this course fits into your overall roadmap</a></li>
+<li><a class="" href="#ov-54-6-final-learning-outcomes">6. Final learning outcomes</a></li>
+<li><a class="" href="#ov-55-7-start-module-1">7. Start Module 1</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">Advanced Python Engineering · Course Overview</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Master 40-Module Roadmap</span>
+          <span class="lv-chip">CPython 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="ov-1-advanced-python-engineering-zero-to-production">Advanced Python Engineering — Zero to Production</h1>
+<p>Since you have already studied <strong>Core Python and Asyncio</strong>, and are pursuing separate courses for <strong>DSA, Threading, Multiprocessing and Concurrency</strong>, this course will focus on becoming an expert in Python engineering rather than repeating basic Python programming.</p>
+<p>The objective is to develop the technical depth expected from an <strong>8–12+ years experienced Senior Python Engineer, Python Lead, Technical Architect and Senior AI Engineer</strong>.</p>
+<p>We will use <strong>Python 3.14, uv, VS Code and practical production-grade implementations</strong> throughout this course.</p>
+<h1 id="ov-2-1-complete-learning-roadmap">1. Complete learning roadmap</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="xl" padding={3} gap={2}>
+  <svg viewBox="0 0 340 505" width="100%">
+    {#each [{t:"Core Python",s:"Foundation already studied",c:"#16a34a"},{t:"Python Runtime & Internals",s:"CPython, bytecode, execution",c:"#2563eb"},{t:"Advanced Language Engineering",s:"Object model, typing, metaprogramming",c:"#2563eb"},{t:"Memory & Performance",s:"Profiling, optimization, native code",c:"#9333ea"},{t:"Software Architecture",s:"SOLID, patterns, modular design",c:"#9333ea"},{t:"Production Engineering",s:"Reliability, testing, security",c:"#ea580c"},{t:"Python Libraries & Tooling",s:"SDKs, packaging, CLI, plugins",c:"#ea580c"},{t:"Senior Python Engineering",s:"Capstone, system design, interviews",c:"#16a34a"}] as item,i}
+      <rect x="20" y={5+i*63} width="300" height="48" rx="8" fill={item.c} fillOpacity=".09" stroke={item.c} strokeOpacity=".65"/>
+      <text x="170" y={24+i*63} fontSize="12.5" fontWeight="600" textAnchor="middle" fill="currentColor">{item.t}</text>
+      <text x="170" y={40+i*63} fontSize="10" textAnchor="middle" fill="currentColor" opacity=".75">{item.s}</text>
+      {#if i<7}<path d={`M170 ${53+i*63} v12 m-4 -5 l4 5 4 -5`} fill="none" stroke="currentColor" opacity=".45"/>{/if}
+    {/each}
+  </svg>
+</box></script></div>
+<h1 id="ov-3-phase-1-python-internals-and-execution-engineeri">Phase 1: Python internals and execution engineering</h1>
+<h2 id="ov-4-module-1-cpython-architecture-and-execution-mode">Module 1: CPython architecture and execution model</h2>
+<ul>
+<li>Python vs CPython vs PyPy</li>
+<li>Python interpreter architecture</li>
+<li>Source code execution lifecycle</li>
+<li>Tokenization and lexical analysis</li>
+<li>Abstract Syntax Tree (AST)</li>
+<li>Compilation and code objects</li>
+<li>Python bytecode and <code>dis</code> module</li>
+<li>Python Virtual Machine</li>
+<li>Evaluation loop</li>
+<li>Stack frames and execution frames</li>
+<li>Adaptive specialization</li>
+<li>Python 3.14 runtime improvements</li>
+<li>Inspecting CPython internals</li>
+</ul>
+<h2 id="ov-5-module-2-python-object-model">Module 2: Python object model</h2>
+<ul>
+<li>Everything is an object</li>
+<li>Object identity, type and value</li>
+<li>Internal object representation</li>
+<li><code>PyObject</code> and <code>PyVarObject</code></li>
+<li>Object headers</li>
+<li>Mutable and immutable objects internally</li>
+<li>Object interning</li>
+<li>Small integer caching</li>
+<li>Attribute lookup mechanism</li>
+<li>Bound and unbound methods</li>
+<li>Special methods and operator overloading</li>
+<li>Object lifecycle</li>
+</ul>
+<h2 id="ov-6-module-3-advanced-memory-management">Module 3: Advanced memory management</h2>
+<ul>
+<li>Stack and heap concepts</li>
+<li>Python memory allocation</li>
+<li>Reference counting</li>
+<li>Garbage collection internals</li>
+<li>Circular references</li>
+<li>Generational garbage collection in Python 3.14</li>
+<li>Memory arenas, pools and blocks</li>
+<li><code>pymalloc</code></li>
+<li>Memory fragmentation</li>
+<li>Weak references</li>
+<li>Memory leaks</li>
+<li>Memory profiling</li>
+<li><code>tracemalloc</code>, <code>gc</code>, <code>sys.getsizeof()</code></li>
+<li>Production memory optimization</li>
+</ul>
+<h2 id="ov-7-module-4-python-execution-and-function-internals">Module 4: Python execution and function internals</h2>
+<ul>
+<li>Namespaces and scopes internally</li>
+<li>LEGB resolution</li>
+<li>Function objects</li>
+<li>Code objects</li>
+<li>Call stack</li>
+<li>Frame objects</li>
+<li>Closures and cell objects</li>
+<li>Function argument binding</li>
+<li>Vectorcall protocol</li>
+<li>Recursive execution</li>
+<li>Function call overhead</li>
+<li>Exception propagation</li>
+<li>Runtime introspection</li>
+</ul>
+<h2 id="ov-8-module-5-python-import-system-internals">Module 5: Python import system internals</h2>
+<ul>
+<li>Module discovery and loading</li>
+<li><code>sys.path</code></li>
+<li><code>sys.modules</code></li>
+<li>Module caching</li>
+<li>Import hooks</li>
+<li>Finders and loaders</li>
+<li><code>importlib</code></li>
+<li><code>ModuleSpec</code></li>
+<li>Circular imports</li>
+<li>Dynamic imports</li>
+<li>Lazy loading</li>
+<li>Namespace packages</li>
+<li>Import performance optimization</li>
+<li>Designing extensible import systems</li>
+</ul>
+<h1 id="ov-9-phase-2-advanced-python-language-engineering">Phase 2: Advanced Python language engineering</h1>
+<h2 id="ov-10-module-6-advanced-object-oriented-engineering">Module 6: Advanced object-oriented engineering</h2>
+<ul>
+<li>Composition vs inheritance</li>
+<li>Multiple inheritance</li>
+<li>C3 linearization and MRO</li>
+<li>Cooperative inheritance</li>
+<li>Advanced <code>super()</code></li>
+<li>Abstract base classes</li>
+<li>Mixins</li>
+<li>Interfaces and protocols</li>
+<li>Duck typing</li>
+<li>Structural subtyping</li>
+<li>Object contracts</li>
+<li>Designing extensible class hierarchies</li>
+</ul>
+<h2 id="ov-11-module-7-descriptors-and-attribute-engineering">Module 7: Descriptors and attribute engineering</h2>
+<ul>
+<li>Descriptor protocol</li>
+<li><code>__get__()</code>, <code>__set__()</code>, <code>__delete__()</code></li>
+<li>Data vs non-data descriptors</li>
+<li><code>__getattribute__()</code> vs <code>__getattr__()</code></li>
+<li><code>__setattr__()</code></li>
+<li>Property internals</li>
+<li>Method binding</li>
+<li><code>__slots__</code></li>
+<li>Lazy attributes</li>
+<li>Cached properties</li>
+<li>Custom validation frameworks</li>
+<li>ORM-style field implementation</li>
+</ul>
+<h2 id="ov-12-module-8-metaclasses-and-metaprogramming">Module 8: Metaclasses and metaprogramming</h2>
+<ul>
+<li>Class creation lifecycle</li>
+<li><code>type</code> internals</li>
+<li>Custom metaclasses</li>
+<li><code>__new__()</code> vs <code>__init__()</code></li>
+<li><code>__prepare__()</code></li>
+<li><code>__init_subclass__()</code></li>
+<li>Class decorators</li>
+<li>Dynamic class creation</li>
+<li>Automatic class registration</li>
+<li>Plugin discovery</li>
+<li>Runtime code generation</li>
+<li>Framework-level metaprogramming</li>
+<li>When not to use metaclasses</li>
+</ul>
+<h2 id="ov-13-module-9-advanced-decorators-and-functional-engi">Module 9: Advanced decorators and functional engineering</h2>
+<ul>
+<li>Parameterized decorators</li>
+<li>Class-based decorators</li>
+<li>Stateful decorators</li>
+<li>Decorator composition</li>
+<li>Preserving function signatures</li>
+<li><code>functools.wraps</code></li>
+<li><code>partial</code></li>
+<li><code>singledispatch</code></li>
+<li>Function composition</li>
+<li>Higher-order functions</li>
+<li>Memoization</li>
+<li>Retry, caching and instrumentation decorators</li>
+<li>Type-safe decorators</li>
+</ul>
+<h2 id="ov-14-module-10-iterators-generators-and-lazy-computat">Module 10: Iterators, generators and lazy computation</h2>
+<ul>
+<li>Iterator protocol internals</li>
+<li>Generator execution lifecycle</li>
+<li>Generator frames</li>
+<li><code>yield</code>, <code>yield from</code></li>
+<li><code>send()</code>, <code>throw()</code>, <code>close()</code></li>
+<li>Lazy evaluation</li>
+<li><code>itertools</code></li>
+<li>Infinite sequences</li>
+<li>Streaming large datasets</li>
+<li>Memory-efficient pipelines</li>
+<li>Generator composition</li>
+<li>Backpressure concepts</li>
+<li>Resource-safe generators</li>
+</ul>
+<h2 id="ov-15-module-11-advanced-context-management">Module 11: Advanced context management</h2>
+<ul>
+<li>Context manager protocol</li>
+<li><code>__enter__()</code> and <code>__exit__()</code></li>
+<li><code>contextlib</code></li>
+<li><code>ExitStack</code></li>
+<li><code>AsyncExitStack</code></li>
+<li>Nested resource management</li>
+<li>Exception suppression</li>
+<li>Transaction management patterns</li>
+<li>Resource cleanup</li>
+<li>Context variables</li>
+<li>Request-scoped context</li>
+<li>Production resource lifecycle management</li>
+</ul>
+<h2 id="ov-16-module-12-advanced-typing-and-type-engineering">Module 12: Advanced typing and type engineering</h2>
+<ul>
+<li>Static vs dynamic typing</li>
+<li>Type inference</li>
+<li>Generics</li>
+<li><code>TypeVar</code></li>
+<li><code>ParamSpec</code></li>
+<li><code>TypeVarTuple</code></li>
+<li><code>Protocol</code></li>
+<li><code>TypedDict</code></li>
+<li><code>Literal</code></li>
+<li><code>Annotated</code></li>
+<li><code>Self</code></li>
+<li>Covariance and contravariance</li>
+<li>Function overloads</li>
+<li>Type narrowing</li>
+<li>Recursive types</li>
+<li>Python 3.14 annotation evaluation</li>
+<li><code>annotationlib</code></li>
+<li>mypy and Pyright</li>
+<li>Designing type-safe libraries</li>
+</ul>
+<h2 id="ov-17-module-13-runtime-introspection-and-reflection">Module 13: Runtime introspection and reflection</h2>
+<ul>
+<li><code>inspect</code></li>
+<li><code>getattr</code>, <code>setattr</code>, <code>hasattr</code></li>
+<li>Function signatures</li>
+<li>Runtime annotations</li>
+<li>Class and module inspection</li>
+<li>Dynamic method invocation</li>
+<li>AST manipulation</li>
+<li><code>compile()</code>, <code>eval()</code>, <code>exec()</code> and their risks</li>
+<li>Automatic documentation</li>
+<li>Dynamic dependency resolution</li>
+<li>Building framework utilities</li>
+</ul>
+<h1 id="ov-18-phase-3-performance-and-optimization-engineering">Phase 3: Performance and optimization engineering</h1>
+<h2 id="ov-19-module-14-advanced-python-data-structures">Module 14: Advanced Python data structures</h2>
+<p>This module focuses on engineering internals rather than DSA problem solving.</p>
+<ul>
+<li>List allocation and resizing</li>
+<li>Tuple representation</li>
+<li>Dictionary hash table internals</li>
+<li>Hash collisions</li>
+<li>Set internals</li>
+<li><code>deque</code></li>
+<li><code>defaultdict</code></li>
+<li><code>Counter</code></li>
+<li><code>ChainMap</code></li>
+<li><code>array</code></li>
+<li><code>memoryview</code></li>
+<li>Buffer protocol</li>
+<li>Compact data representation</li>
+<li>Data structure selection and benchmarking</li>
+</ul>
+<h2 id="ov-20-module-15-performance-profiling-and-benchmarking">Module 15: Performance profiling and benchmarking</h2>
+<ul>
+<li>CPU vs memory vs I/O bottlenecks</li>
+<li>Wall-clock time vs CPU time</li>
+<li><code>timeit</code></li>
+<li><code>cProfile</code></li>
+<li><code>pstats</code></li>
+<li><code>py-spy</code></li>
+<li>Scalene</li>
+<li><code>line_profiler</code></li>
+<li>Memory profiling</li>
+<li>Flame graphs</li>
+<li>Microbenchmarks</li>
+<li>Load-oriented benchmarks</li>
+<li>Benchmark reproducibility</li>
+<li>Identifying performance regressions</li>
+</ul>
+<h2 id="ov-21-module-16-advanced-performance-optimization">Module 16: Advanced performance optimization</h2>
+<ul>
+<li>Algorithmic optimization</li>
+<li>Function call overhead</li>
+<li>Attribute lookup optimization</li>
+<li>Allocation reduction</li>
+<li>Object reuse</li>
+<li>Efficient string processing</li>
+<li>Batch processing</li>
+<li>Lazy computation</li>
+<li>Vectorization</li>
+<li>Zero-copy operations</li>
+<li>Memory locality</li>
+<li>Serialization optimization</li>
+<li>CPU cache considerations</li>
+<li>Optimization trade-offs</li>
+</ul>
+<h2 id="ov-22-module-17-python-native-extensions-and-interoper">Module 17: Python native extensions and interoperability</h2>
+<ul>
+<li>Python C API</li>
+<li>C extensions</li>
+<li><code>ctypes</code></li>
+<li>CFFI</li>
+<li>Cython</li>
+<li>Rust with PyO3</li>
+<li>Native memory management</li>
+<li>Releasing the GIL</li>
+<li>Stable ABI</li>
+<li>Native extension packaging</li>
+<li>Binary wheels</li>
+<li>Native code performance and safety</li>
+<li>When to use native extensions</li>
+</ul>
+<h2 id="ov-23-module-18-advanced-python-runtime-and-parallel-e">Module 18: Advanced Python runtime and parallel execution</h2>
+<ul>
+<li>GIL internals</li>
+<li>Free-threaded Python</li>
+<li>Python 3.14 free-threading</li>
+<li>Thread safety without the GIL</li>
+<li>Subinterpreters</li>
+<li><code>InterpreterPoolExecutor</code></li>
+<li>Per-interpreter isolation</li>
+<li>Process memory isolation</li>
+<li>Shared memory</li>
+<li>Copy-on-write</li>
+<li>Runtime compatibility</li>
+<li>Experimental JIT concepts</li>
+<li>Runtime selection and benchmarking</li>
+</ul>
+<p>This module will concentrate on interpreter-level behavior because threading, multiprocessing and asyncio are covered in your separate concurrency courses.</p>
+<h1 id="ov-24-phase-4-software-architecture-and-design-enginee">Phase 4: Software architecture and design engineering</h1>
+<h2 id="ov-25-module-19-solid-principles-in-production-python">Module 19: SOLID principles in production Python</h2>
+<ul>
+<li>Single Responsibility Principle</li>
+<li>Open/Closed Principle</li>
+<li>Liskov Substitution Principle</li>
+<li>Interface Segregation Principle</li>
+<li>Dependency Inversion Principle</li>
+<li>Identifying SOLID violations</li>
+<li>Refactoring tightly coupled code</li>
+<li>Practical architecture examples</li>
+<li>Avoiding overengineering</li>
+</ul>
+<h2 id="ov-26-module-20-creational-design-patterns">Module 20: Creational design patterns</h2>
+<ul>
+<li>Factory</li>
+<li>Abstract Factory</li>
+<li>Builder</li>
+<li>Singleton</li>
+<li>Prototype</li>
+<li>Dependency Injection</li>
+<li>Object Pool</li>
+<li>Pythonic alternatives</li>
+<li>Real-world implementation and trade-offs</li>
+</ul>
+<h2 id="ov-27-module-21-structural-design-patterns">Module 21: Structural design patterns</h2>
+<ul>
+<li>Adapter</li>
+<li>Bridge</li>
+<li>Composite</li>
+<li>Decorator</li>
+<li>Facade</li>
+<li>Flyweight</li>
+<li>Proxy</li>
+<li>Framework and SDK examples</li>
+</ul>
+<h2 id="ov-28-module-22-behavioral-design-patterns">Module 22: Behavioral design patterns</h2>
+<ul>
+<li>Strategy</li>
+<li>Observer</li>
+<li>Command</li>
+<li>State</li>
+<li>Template Method</li>
+<li>Chain of Responsibility</li>
+<li>Mediator</li>
+<li>Iterator</li>
+<li>Visitor</li>
+<li>Memento</li>
+<li>Interpreter</li>
+<li>Event-driven implementations</li>
+</ul>
+<h2 id="ov-29-module-23-clean-architecture-and-hexagonal-archi">Module 23: Clean architecture and hexagonal architecture</h2>
+<ul>
+<li>Layered architecture</li>
+<li>Clean architecture</li>
+<li>Hexagonal architecture</li>
+<li>Onion architecture</li>
+<li>Ports and adapters</li>
+<li>Domain layer</li>
+<li>Application layer</li>
+<li>Infrastructure layer</li>
+<li>Dependency direction</li>
+<li>Use cases</li>
+<li>Repository pattern</li>
+<li>Unit of Work</li>
+<li>Service boundaries</li>
+</ul>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" padding={2}>
+  <svg viewBox="0 0 340 260" width="100%">
+    <rect x="8" y="8" width="324" height="244" rx="15" fill="#64748b" fillOpacity=".07" stroke="#94a3b8"/>
+    <text x="170" y="28" fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">Infrastructure / External systems</text>
+    <rect x="33" y="43" width="274" height="180" rx="13" fill="#3b82f6" fillOpacity=".09" stroke="#60a5fa"/>
+    <text x="170" y="64" fontSize="12" textAnchor="middle" fill="currentColor">Adapters and interfaces</text>
+    <rect x="59" y="80" width="222" height="116" rx="12" fill="#8b5cf6" fillOpacity=".1" stroke="#a78bfa"/>
+    <text x="170" y="101" fontSize="12" textAnchor="middle" fill="currentColor">Application / Use cases</text>
+    <rect x="93" y="119" width="154" height="53" rx="9" fill="#16a34a" fillOpacity=".13" stroke="#22c55e"/>
+    <text x="170" y="141" fontSize="13" fontWeight="600" textAnchor="middle" fill="currentColor">Domain</text>
+    <text x="170" y="156" fontSize="10" textAnchor="middle" fill="currentColor">Business rules</text>
+    <path d="M170 30 V42 M166 37 l4 5 4 -5 M170 66 V79 M166 74 l4 5 4 -5 M170 103 V118 M166 113 l4 5 4 -5" stroke="currentColor" fill="none" opacity=".65"/>
+  </svg>
+  <caption>Dependencies point inward. Business logic remains independent of infrastructure.</caption>
+</box></script></div>
+<h2 id="ov-30-module-24-domain-driven-design-ddd">Module 24: Domain-driven design (DDD)</h2>
+<ul>
+<li>Entities</li>
+<li>Value objects</li>
+<li>Aggregates</li>
+<li>Aggregate roots</li>
+<li>Domain services</li>
+<li>Domain events</li>
+<li>Bounded contexts</li>
+<li>Ubiquitous language</li>
+<li>Factories and repositories</li>
+<li>Business invariants</li>
+<li>Tactical vs strategic DDD</li>
+<li>Practical domain modeling</li>
+</ul>
+<h2 id="ov-31-module-25-dependency-injection-and-inversion-of-">Module 25: Dependency injection and inversion of control</h2>
+<ul>
+<li>Constructor injection</li>
+<li>Method injection</li>
+<li>Interface-based injection</li>
+<li>Dependency containers</li>
+<li>Provider patterns</li>
+<li>Dependency scopes</li>
+<li>Singleton vs transient dependencies</li>
+<li>Lifecycle management</li>
+<li>Composition root</li>
+<li>Circular dependency resolution</li>
+<li>Building a custom DI container</li>
+<li>Testability</li>
+</ul>
+<h2 id="ov-32-module-26-modular-and-extensible-architecture">Module 26: Modular and extensible architecture</h2>
+<ul>
+<li>Modular monolith</li>
+<li>Component-based architecture</li>
+<li>Plugin architecture</li>
+<li>Event-driven architecture</li>
+<li>Pipeline architecture</li>
+<li>Middleware architecture</li>
+<li>Hook systems</li>
+<li>Dynamic registration</li>
+<li>Extension points</li>
+<li>Public and private interfaces</li>
+<li>Backward compatibility</li>
+<li>Architectural decision records</li>
+</ul>
+<h1 id="ov-33-phase-5-production-grade-python-engineering">Phase 5: Production-grade Python engineering</h1>
+<h2 id="ov-34-module-27-advanced-exception-and-error-engineeri">Module 27: Advanced exception and error engineering</h2>
+<ul>
+<li>Exception hierarchy design</li>
+<li>Domain exceptions</li>
+<li>Exception chaining</li>
+<li>Exception groups</li>
+<li><code>except*</code></li>
+<li>Error propagation</li>
+<li>Fail-fast vs graceful degradation</li>
+<li>Error classification</li>
+<li>Recoverable vs non-recoverable errors</li>
+<li>Resource cleanup</li>
+<li>Error boundaries</li>
+<li>Production error reporting</li>
+</ul>
+<h2 id="ov-35-module-28-reliability-and-resilience-patterns">Module 28: Reliability and resilience patterns</h2>
+<ul>
+<li>Timeouts</li>
+<li>Retries</li>
+<li>Exponential backoff</li>
+<li>Jitter</li>
+<li>Circuit breaker</li>
+<li>Bulkhead isolation</li>
+<li>Rate limiting</li>
+<li>Idempotency</li>
+<li>Fallback mechanisms</li>
+<li>Dead-letter queues</li>
+<li>Backpressure</li>
+<li>Load shedding</li>
+<li>Graceful shutdown</li>
+<li>Failure recovery</li>
+</ul>
+<h2 id="ov-36-module-29-configuration-and-secrets-management">Module 29: Configuration and secrets management</h2>
+<ul>
+<li>Configuration architecture</li>
+<li>Environment variables</li>
+<li>TOML, YAML and JSON</li>
+<li>Pydantic Settings</li>
+<li>Configuration validation</li>
+<li>Configuration precedence</li>
+<li>Environment-specific configuration</li>
+<li>Feature flags</li>
+<li>Secret rotation concepts</li>
+<li>Immutable configuration</li>
+<li>Dynamic configuration</li>
+<li>Secure defaults</li>
+</ul>
+<h2 id="ov-37-module-30-logging-monitoring-and-observability">Module 30: Logging, monitoring and observability</h2>
+<ul>
+<li>Python logging internals</li>
+<li>Handlers, formatters and filters</li>
+<li>Structured JSON logging</li>
+<li>Correlation IDs</li>
+<li>Context propagation</li>
+<li><code>structlog</code></li>
+<li>Metrics</li>
+<li>Distributed tracing</li>
+<li>OpenTelemetry</li>
+<li>Prometheus</li>
+<li>Log redaction</li>
+<li>Sensitive data protection</li>
+<li>Production incident investigation</li>
+</ul>
+<h2 id="ov-38-module-31-advanced-testing-engineering">Module 31: Advanced testing engineering</h2>
+<ul>
+<li>Unit and integration testing</li>
+<li>Contract testing</li>
+<li>End-to-end testing</li>
+<li>pytest internals</li>
+<li>Advanced fixtures</li>
+<li>Fixture scopes</li>
+<li>Mocking and patching</li>
+<li>Test doubles</li>
+<li>Property-based testing with Hypothesis</li>
+<li>Mutation testing</li>
+<li>Snapshot testing</li>
+<li>Parameterized testing</li>
+<li>Coverage analysis</li>
+<li>Flaky test investigation</li>
+<li>Performance testing</li>
+<li>Testing architecture</li>
+</ul>
+<h2 id="ov-39-module-32-python-security-engineering">Module 32: Python security engineering</h2>
+<ul>
+<li>Secure coding principles</li>
+<li>Input validation</li>
+<li>Injection vulnerabilities</li>
+<li>Unsafe deserialization</li>
+<li>Pickle security</li>
+<li>Path traversal</li>
+<li>Command injection</li>
+<li>Dependency vulnerabilities</li>
+<li>Cryptographic hashing</li>
+<li>Secure random generation</li>
+<li>Secret handling</li>
+<li>Timing attacks</li>
+<li>Bandit</li>
+<li>pip-audit</li>
+<li>Supply-chain security</li>
+<li>Security-focused code reviews</li>
+</ul>
+<h2 id="ov-40-module-33-debugging-and-production-troubleshooti">Module 33: Debugging and production troubleshooting</h2>
+<ul>
+<li><code>pdb</code></li>
+<li><code>breakpoint()</code></li>
+<li>VS Code debugging</li>
+<li>Remote debugging</li>
+<li><code>faulthandler</code></li>
+<li>Stack trace analysis</li>
+<li>Deadlock investigation</li>
+<li>Memory leak investigation</li>
+<li>CPU spike investigation</li>
+<li>Hung process debugging</li>
+<li>Crash diagnosis</li>
+<li>Performance regression analysis</li>
+<li>Root cause analysis</li>
+<li>Incident postmortems</li>
+</ul>
+<h2 id="ov-41-module-34-file-network-and-serialization-enginee">Module 34: File, network and serialization engineering</h2>
+<ul>
+<li>Efficient file handling</li>
+<li>Buffered and unbuffered I/O</li>
+<li>Binary streams</li>
+<li>Memory-mapped files</li>
+<li>Large file processing</li>
+<li>Atomic file writes</li>
+<li>File locking</li>
+<li>Temporary resources</li>
+<li>Socket fundamentals</li>
+<li>Network connection lifecycle</li>
+<li>JSON and MessagePack</li>
+<li>Protocol Buffers</li>
+<li>Apache Arrow</li>
+<li>Serialization benchmarks</li>
+<li>Schema evolution</li>
+<li>Cross-version compatibility</li>
+</ul>
+<h1 id="ov-42-phase-6-python-libraries-frameworks-and-develope">Phase 6: Python libraries, frameworks and developer tooling</h1>
+<h2 id="ov-43-module-35-professional-python-library-developmen">Module 35: Professional Python library development</h2>
+<ul>
+<li>Public API design</li>
+<li>Library architecture</li>
+<li><code>src</code> layout</li>
+<li>Internal modules</li>
+<li>API contracts</li>
+<li>Type hints</li>
+<li>Documentation</li>
+<li>Semantic versioning</li>
+<li>Deprecation strategies</li>
+<li>Backward compatibility</li>
+<li>Extension points</li>
+<li>Library testing</li>
+<li>Designing reusable components</li>
+</ul>
+<h2 id="ov-44-module-36-advanced-packaging-and-dependency-mana">Module 36: Advanced packaging and dependency management</h2>
+<ul>
+<li><code>pyproject.toml</code></li>
+<li>uv workspaces</li>
+<li><code>uv.lock</code></li>
+<li>Dependency groups</li>
+<li>Optional dependencies</li>
+<li>Dependency resolution</li>
+<li>Build backends</li>
+<li>Wheels and source distributions</li>
+<li>Package metadata</li>
+<li>Entry points</li>
+<li>Private package registries</li>
+<li>Publishing to PyPI</li>
+<li>Reproducible builds</li>
+<li>Dependency conflict resolution</li>
+</ul>
+<h2 id="ov-45-module-37-cli-and-automation-engineering">Module 37: CLI and automation engineering</h2>
+<ul>
+<li><code>argparse</code></li>
+<li>Click</li>
+<li>Typer</li>
+<li>Rich</li>
+<li>Command architecture</li>
+<li>Subcommands</li>
+<li>Configuration loading</li>
+<li>Exit codes</li>
+<li>Signal handling</li>
+<li>Progress reporting</li>
+<li>Interactive commands</li>
+<li>Shell integration</li>
+<li>CLI testing</li>
+<li>Building professional developer tools</li>
+</ul>
+<h2 id="ov-46-module-38-sdk-and-framework-engineering">Module 38: SDK and framework engineering</h2>
+<ul>
+<li>Client SDK architecture</li>
+<li>Sync and async interfaces</li>
+<li>Transport abstraction</li>
+<li>Authentication providers</li>
+<li>Connection pooling</li>
+<li>Request and response models</li>
+<li>Pagination</li>
+<li>Retry and timeout policies</li>
+<li>Middleware</li>
+<li>Hook systems</li>
+<li>Automatic resource registration</li>
+<li>Framework lifecycle</li>
+<li>API versioning</li>
+<li>Building a lightweight Python framework</li>
+</ul>
+<h2 id="ov-47-module-39-engineering-quality-and-technical-lead">Module 39: Engineering quality and technical leadership</h2>
+<ul>
+<li>Advanced code reviews</li>
+<li>Ruff configuration</li>
+<li>mypy strict mode</li>
+<li>Static analysis</li>
+<li>Cyclomatic complexity</li>
+<li>Technical debt management</li>
+<li>Refactoring legacy systems</li>
+<li>Architectural fitness functions</li>
+<li>Dependency boundary enforcement</li>
+<li>Documentation standards</li>
+<li>Engineering guidelines</li>
+<li>Performance budgets</li>
+<li>Build and release quality gates</li>
+<li>Technical decision-making</li>
+<li>Mentoring Python engineers</li>
+</ul>
+<h1 id="ov-48-phase-7-production-capstone-projects">Phase 7: Production capstone projects</h1>
+<h2 id="ov-49-module-40-build-a-production-grade-python-engine">Module 40: Build a production-grade Python engineering platform</h2>
+<p>Instead of another basic CRUD application, we will implement reusable engineering components that can be integrated into backend services, AI agents and distributed systems.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" padding={3} gap={3}>
+  <row align="start">
+    <icon name="workflow" size="2xl" color="#2563eb"/>
+    <box flex={1} gap=1>
+      **Project 1: Workflow Execution Engine**
+
+      Task registration, DAG execution, state management, retries, checkpoints, dependency resolution and failure recovery.
+    </box>
+  </row>
+  <divider/>
+  <row align="start">
+    <icon name="shield-check" size="2xl" color="#16a34a"/>
+    <box flex={1} gap=1>
+      **Project 2: Python Resilience Library**
+
+      Circuit breakers, retry policies, rate limiters, timeout handling, bulkheads and instrumentation.
+    </box>
+  </row>
+  <divider/>
+  <row align="start">
+    <icon name="puzzle" size="2xl" color="#9333ea"/>
+    <box flex={1} gap=1>
+      **Project 3: Extensible Plugin Framework**
+
+      Plugin discovery, dynamic loading, dependency injection, lifecycle management and hook execution.
+    </box>
+  </row>
+  <divider/>
+  <row align="start">
+    <icon name="package" size="2xl" color="#ea580c"/>
+    <box flex={1} gap=1>
+      **Project 4: Production Python SDK**
+
+      Typed interfaces, transport adapters, authentication, middleware, error handling, testing and package distribution.
+    </box>
+  </row>
+  <divider/>
+  <row align="start">
+    <icon name="database" size="2xl" color="#2563eb"/>
+    <box flex={1} gap=1>
+      **Project 5: High-performance Data Processing Engine**
+
+      Streaming, lazy processing, memory optimization, batch execution, profiling and performance benchmarking.
+    </box>
+  </row>
+</box></script></div>
+<p>Every project will include complete file-by-file implementation, architecture, testing, benchmarks, documentation and production readiness assessment.</p>
+<h1 id="ov-50-2-course-technology-stack">2. Course technology stack</h1>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>Python 3.14</td>
+</tr>
+<tr>
+<td>Package manager</td>
+<td>uv</td>
+</tr>
+<tr>
+<td>IDE</td>
+<td>VS Code</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>CPython</td>
+</tr>
+<tr>
+<td>Operating system</td>
+<td>Windows + WSL Ubuntu</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>pytest, Hypothesis</td>
+</tr>
+<tr>
+<td>Code quality</td>
+<td>Ruff</td>
+</tr>
+<tr>
+<td>Type checking</td>
+<td>mypy, Pyright</td>
+</tr>
+<tr>
+<td>Profiling</td>
+<td>cProfile, py-spy, Scalene</td>
+</tr>
+<tr>
+<td>Memory analysis</td>
+<td>tracemalloc</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Pydantic Settings</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>OpenTelemetry, structlog</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Bandit, pip-audit</td>
+</tr>
+<tr>
+<td>Native extensions</td>
+<td>Cython, PyO3, CFFI</td>
+</tr>
+<tr>
+<td>CLI</td>
+<td>Typer, Rich</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>uv build, PyPI</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="ov-51-3-recommended-study-timeline">3. Recommended study timeline</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={3}>
+  <title size="lg">12-week learning plan</title>
+  <caption>Estimated 240 hours · approximately 20 hours per week</caption>
+  {#each [{n:"Runtime and internals",w:"Week 1–2",h:40,c:"#2563eb"},{n:"Advanced language engineering",w:"Week 3–4",h:40,c:"#2563eb"},{n:"Performance engineering",w:"Week 5–6",h:40,c:"#9333ea"},{n:"Software architecture",w:"Week 7–8",h:40,c:"#9333ea"},{n:"Production engineering",w:"Week 9–10",h:40,c:"#ea580c"},{n:"Libraries and tooling",w:"Week 11",h:20,c:"#16a34a"},{n:"Capstone and assessment",w:"Week 12",h:20,c:"#16a34a"}] as item}
+    <box gap={1}>
+      <row>
+        <text weight="medium" size="sm">{item.n}</text>
+        <spacer/>
+        <caption>{item.h} hrs</caption>
+      </row>
+      <box height={9} radius="full" background="surface-tertiary">
+        <box height={9} radius="full" width={`${item.h/40*100}%`} background={item.c}/>
+      </box>
+      <caption>{item.w}</caption>
+    </box>
+  {/each}
+</card></script></div>
+<p>This is an estimated first-pass schedule. Completing all exercises and capstone projects in production-level depth may require additional time.</p>
+<h1 id="ov-52-4-how-we-will-study-every-module">4. How we will study every module</h1>
+<p>Each module will follow the same learning structure:</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" padding={3}>
+  <list connector="solid" marker="number" gap={2}>
+    <list-item>**Fundamentals** — What, why, when and where to use it.</list-item>
+    <list-item>**Visual explanation** — Simple diagrams and real-world analogies.</list-item>
+    <list-item>**Internal mechanism** — How Python actually executes it.</list-item>
+    <list-item>**Practical implementation** — Python 3.14 code using uv.</list-item>
+    <list-item>**Advanced implementation** — Framework-level engineering.</list-item>
+    <list-item>**Performance analysis** — Benchmarks and engineering trade-offs.</list-item>
+    <list-item>**Production use cases** — Backend, AI, RAG and agentic systems.</list-item>
+    <list-item>**Common mistakes** — Anti-patterns and debugging techniques.</list-item>
+    <list-item>**Coding exercises** — Beginner through expert level.</list-item>
+    <list-item>**Interview preparation** — Senior and lead-level questions.</list-item>
+    <list-item>**Revision cheat sheet** — Quick reference notes.</list-item>
+  </list>
+</box></script></div>
+<h1 id="ov-53-5-where-this-course-fits-into-your-overall-roadm">5. Where this course fits into your overall roadmap</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><box border radius="lg" padding={3} gap={2}>
+  {#each [{n:"Core Python — 40 modules",s:"Already studied",done:true},{n:"Python Asyncio — 10 lessons",s:"Already studied",done:true},{n:"Threading and Multiprocessing",s:"Separate course",done:false},{n:"Data Structures and Algorithms",s:"Separate course",done:false},{n:"Advanced Python Engineering",s:"Current course · 40 modules",done:false},{n:"Backend Engineering",s:"FastAPI, Django, microservices",done:false},{n:"Distributed Systems Engineering",s:"Scalability and reliability",done:false},{n:"Cloud and DevOps Engineering",s:"Infrastructure and deployment",done:false},{n:"AI, ML and GenAI Engineering",s:"Advanced specialization",done:false},{n:"System Design and Architecture",s:"Architect-level engineering",done:false}] as item,i}
+    <row align="center">
+      <icon name={item.done?"check-circle-filled":i===4?"play-circle":"circle"} color={item.done?"success":i===4?"#2563eb":"secondary"} size="xl"/>
+      <box flex={1} gap=0>
+        <text weight={i===4?"semibold":"medium"}>{item.n}</text>
+        <caption>{item.s}</caption>
+      </box>
+      {#if i===4}<badge color="info">Current</badge>{/if}
+    </row>
+  {/each}
+</box></script></div>
+<h1 id="ov-54-6-final-learning-outcomes">6. Final learning outcomes</h1>
+<p>After completing this course, you should be able to:</p>
+<ul>
+<li>Understand how Python works internally, not just how to write Python code.</li>
+<li>Diagnose complex memory and performance problems.</li>
+<li>Design reusable libraries, SDKs and frameworks.</li>
+<li>Build maintainable, extensible software architectures.</li>
+<li>Implement production-grade reliability and security patterns.</li>
+<li>Optimize CPU and memory-intensive applications.</li>
+<li>Perform senior-level code and architecture reviews.</li>
+<li>Design robust components for FastAPI, RAG, LangGraph and AI agent applications.</li>
+<li>Confidently handle advanced Python Lead and Technical Architect interviews.</li>
+</ul>
+<hr/>
+<h1 id="ov-55-7-start-module-1">7. Start Module 1</h1>
+<p>We will start with <strong>CPython Architecture and Execution Model</strong>, which is the foundation for understanding advanced Python engineering.</p>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 1: CPython Architecture and Execution Model</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-01.html">Open Module 1: CPython Architecture and Execution Model →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div></div>
+        <div><a href="module-01.html">Module 1: CPython Architecture and Execution Model &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
