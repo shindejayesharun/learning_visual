@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-26" data-title="Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-25.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html" selected>Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-27.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (8)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m26-1-module-26-conversational-rag-long-term-memory-mc">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</a></li>
+<li><a class="" href="#m26-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m26-3-part-1-memory-taxonomy-in-conversational-rag">Part 1: Memory Taxonomy in Conversational RAG</a></li>
+<li><a class="lv-toc-h2" href="#m26-4-section-1-interactive-history-window-token-cost-">Section 1. Interactive History Window &amp; Token Cost Simulator</a></li>
+<li><a class="" href="#m26-5-part-2-model-context-protocol-mcp-enterprise-ret">Part 2: Model Context Protocol (MCP) Enterprise Retrieval Tools</a></li>
+<li><a class="lv-toc-h2" href="#m26-6-section-2-memory-isolation-privacy-rules">Section 2. Memory Isolation &amp; Privacy Rules</a></li>
+<li><a class="" href="#m26-7-part-3-senior-interview-q-as-module-26-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 26 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m26-8-section-3-module-26-revision-cheat-sheet">Section 3. Module 26 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 26 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Generation, Frameworks &amp; Agentic RAG</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m26-1-module-26-conversational-rag-long-term-memory-mc">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 6 — Advanced and Agentic RAG Architectures<br/>
+<strong>Technology:</strong> Python 3.14, uv, PostgreSQL (LangGraph Checkpointer), Redis, Model Context Protocol (MCP), FastAPI.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 26 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="65%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Memory · Checkpoints · MCP</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m26-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Short-term conversation state vs long-term episodic &amp; semantic memory</li>
+<li><strong>Part 2:</strong> History-aware query condensation (resolving pronouns &amp; topic shifts)</li>
+<li><strong>Part 3:</strong> Redis hot session store + PostgreSQL durable LangGraph checkpointing</li>
+<li><strong>Part 4:</strong> Model Context Protocol (MCP) — Standardized enterprise retrieval tool connectors</li>
+<li><strong>Part 5:</strong> Memory isolation, tenant/user privacy &amp; GDPR right-to-erasure</li>
+<li><strong>Part 6:</strong> Python 3.14 MCP retrieval server + interview Q&amp;As + cheat sheet</li>
+</ol>
+<hr/>
+<h1 id="m26-3-part-1-memory-taxonomy-in-conversational-rag">Part 1: Memory Taxonomy in Conversational RAG</h1>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Memory Type</th>
+<th>Scope</th>
+<th>Backing Store</th>
+<th>What Is Stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working / Short-Term</td>
+<td>Single conversation <code>thread_id</code></td>
+<td>Redis (TTL) + PG Checkpoint</td>
+<td>Last <span class="lv-math-inline" data-tex="N"></span> turns, rolling summary, active filters</td>
+</tr>
+<tr>
+<td>Episodic Memory</td>
+<td>Cross-session user history</td>
+<td>PostgreSQL + Vector Store</td>
+<td>Past resolved cases, tool outcomes with timestamps</td>
+</tr>
+<tr>
+<td>Semantic Memory</td>
+<td>Durable user/org preferences</td>
+<td>Vector Store + Knowledge Graph</td>
+<td>Role, preferred language (<code>mr</code>/<code>hi</code>/<code>en</code>), jurisdiction</td>
+</tr>
+</tbody>
+</table></div>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 190" width="100%">
+  <rect x="16" y="65" width="120" height="54" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="76" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Follow-up Turn</text>
+  <text x="76" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">"What about Pune?"</text>
+  <path d="M136 92 H174" stroke="currentColor" opacity=".6"/>
+
+  <rect x="174" y="54" width="150" height="76" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="249" y="78" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">History-Aware Rewriter</text>
+  <text x="249" y="95" textAnchor="middle" fontSize="9.5" fill="currentColor">Redis turns + summary</text>
+  <text x="249" y="110" textAnchor="middle" fontSize="9.5" fill="currentColor">→ Standalone query</text>
+  <path d="M324 92 H362" stroke="currentColor" opacity=".6"/>
+
+  <rect x="362" y="54" width="136" height="76" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="430" y="78" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">MCP Tool Hub</text>
+  <text x="430" y="95" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus / Drive / Jira</text>
+  <text x="430" y="110" textAnchor="middle" fontSize="9.5" fill="currentColor">Scoped by user JWT</text>
+  <path d="M498 92 H526" stroke="currentColor" opacity=".6"/>
+
+  <rect x="526" y="65" width="100" height="54" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="576" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">PG Checkpoint</text>
+  <text x="576" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">Persist &amp; stream</text>
+</svg>
+</card></script></div>
+<h2 id="m26-4-section-1-interactive-history-window-token-cost-">Section 1. Interactive History Window &amp; Token Cost Simulator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [turns, setTurns] = DIL.useState(12)}
+{@body const [strategy, setStrategy] = DIL.useState("summary")}
+{@body const rawTokens = turns * 450}
+{@body const usedTokens = strategy === "full" ? rawTokens : strategy === "window" ? Math.min(turns, 4) * 450 : 350 + Math.min(turns, 4) * 450}
+<card gap={3}>
+  <title size="md">Conversation History Token Strategy Comparison</title>
+  <segmented-control value={strategy} onChange={setStrategy} options={[{"label":"Full History","value":"full"},{"label":"Sliding Window (k=4)","value":"window"},{"label":"Summary + Window (k=4)","value":"summary"}]}/>
+  <row>
+    <text size="sm">Conversation turns: <strong>{turns}</strong></text>
+    <spacer/>
+    <text size="sm">History tokens in prompt: <strong>{usedTokens.toLocaleString()}</strong></text>
+  </row>
+  <slider min={2} max={30} step={2} value={turns} onChange={setTurns}/>
+  <box height={12} background="surface-tertiary" radius="full">
+    <box height={12} background="#4f6ef7" radius="full" width={`${Math.min(100, usedTokens / 13500 * 100)}%`}/>
+  </box>
+  <caption>Summary + Window bounds context growth while preserving earlier key entities and user constraints.</caption>
+</card></script></div>
+<hr/>
+<h1 id="m26-5-part-2-model-context-protocol-mcp-enterprise-ret">Part 2: Model Context Protocol (MCP) Enterprise Retrieval Tools</h1>
+<p><strong>MCP</strong> decouples the LLM/LangGraph orchestrator from enterprise data connectors (Google Drive, SharePoint, Jira, Milvus, PostgreSQL). Instead of rewriting custom tool wrappers per framework, an MCP Server exposes typed <code>tools</code> and <code>resources</code> over stdio or Streamable HTTP with strict user-scoped authorization headers.</p>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SearchRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+    <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">allowed_levels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MCPRetrievalServer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Example MCP-style tool registry enforcing per-call tenant &amp; ACL scoping."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retriever</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_retriever</span> <span class="o">=</span> <span class="n">retriever</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">tool_search_knowledge_base</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">SearchRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="n">hits</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_retriever</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+            <span class="n">query</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
+            <span class="n">tenant_id</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span>
+            <span class="n">allowed_levels</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">allowed_levels</span><span class="p">,</span>
+            <span class="n">top_k</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">top_k</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"tool"</span><span class="p">:</span> <span class="s2">"search_knowledge_base"</span><span class="p">,</span>
+            <span class="s2">"results"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="p">{</span>
+                    <span class="s2">"chunk_id"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+                    <span class="s2">"title"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
+                    <span class="s2">"snippet"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"text"</span><span class="p">][:</span><span class="mi">400</span><span class="p">],</span>
+                    <span class="s2">"source_uri"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"source_uri"</span><span class="p">],</span>
+                <span class="p">}</span>
+                <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hits</span>
+            <span class="p">],</span>
+        <span class="p">}</span>
+</pre></div>
+</div>
+<h2 id="m26-6-section-2-memory-isolation-privacy-rules">Section 2. Memory Isolation &amp; Privacy Rules</h2>
+<ol>
+<li><strong>Composite Session Keys:</strong> Always partition Redis &amp; PostgreSQL checkpoint keys by <code>(tenant_id, user_id, thread_id)</code>, never <code>thread_id</code> alone (prevents IDOR across users).</li>
+<li><strong>Never Store Secrets or Raw PII in Semantic Memory:</strong> Redact Aadhaar/PAN/phone/email before writing long-term memory summaries.</li>
+<li><strong>Consent &amp; Erasure:</strong> Support <code>DELETE FROM checkpoints WHERE tenant_id=$1 AND user_id=$2</code> plus vector-store deletion by <code>user_id</code> metadata filter.</li>
+</ol>
+<hr/>
+<h1 id="m26-7-part-3-senior-interview-q-as-module-26-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 26 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99261" variant="standard">
+**Q1. Why should you rewrite a conversational follow-up into a standalone query before calling Milvus/BM25?**
+If the user asks `"And what is the fee for senior citizens?"` after asking about `"Passport renewal"`, the raw follow-up misses `"passport renewal"` entirely, causing dense and BM25 retrievers to pull unrelated senior-citizen schemes. Condensing `(summary + recent turns + follow-up)` into `"What is the passport renewal fee for senior citizens?"` restores full retrieval precision.
+
+**Q2. How do you enforce authorization when an agent calls an MCP retrieval tool?**
+Never trust a `tenant_id` or `role` generated by the LLM inside tool arguments. Inject the verified `PrincipalContext` from the FastAPI JWT middleware on the server/session context layer so the MCP tool server overrides or validates every retrieval filter against the authenticated token.
+</WritingBlock></script></div>
+<h2 id="m26-8-section-3-module-26-revision-cheat-sheet">Section 3. Module 26 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Best Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>History Condensation</td>
+<td>Rewrite follow-up queries using recent turns + rolling summary before retrieval</td>
+</tr>
+<tr>
+<td>Hot vs Durable State</td>
+<td>Redis (TTL) for low-latency chat window; PostgreSQL for durable checkpoints</td>
+</tr>
+<tr>
+<td>MCP Connectors</td>
+<td>Expose typed retrieval tools once; consume from LangGraph, ADK, or IDEs</td>
+</tr>
+<tr>
+<td>Memory Security</td>
+<td>Scope all keys by <code>(tenant_id, user_id, thread_id)</code> and redact PII before embedding</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-27.html">Open Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-25.html">&larr; Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</a></div>
+        <div><a href="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-33" data-title="Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-32.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html" selected>Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-34.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (7)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m33-1-module-33-scalability-reliability-fault-toleranc">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</a></li>
+<li><a class="" href="#m33-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m33-3-part-1-graceful-degradation-resilience-stack">Part 1: Graceful Degradation &amp; Resilience Stack</a></li>
+<li><a class="lv-toc-h2" href="#m33-4-section-1-interactive-monthly-rag-finops-model-r">Section 1. Interactive Monthly RAG FinOps &amp; Model Routing Calculator</a></li>
+<li><a class="" href="#m33-5-part-2-python-3-14-partial-success-fallback-pipe">Part 2: Python 3.14 Partial-Success &amp; Fallback Pipeline</a></li>
+<li><a class="" href="#m33-6-part-3-senior-interview-q-as-module-33-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 33 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m33-7-section-2-module-33-revision-cheat-sheet">Section 2. Module 33 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 33 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Production Engineering &amp; LLMOps</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m33-1-module-33-scalability-reliability-fault-toleranc">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 8 — Production RAG Engineering<br/>
+<strong>Technology:</strong> Python 3.14, uv, AsyncIO, Milvus Sharding, Redis Rate Limiting, Circuit Breakers, Model Routing.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 33 of 40</badge>
+      <badge>Reliability · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="82.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">HA · Degradation · FinOps</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m33-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Scaling Milvus &amp; search layers — shards, segments, replicas &amp; read/write separation</li>
+<li><strong>Part 2:</strong> Resilience stack — Timeouts, Retries with Full Jitter, Bulkheads, Circuit Breakers &amp; DLQs</li>
+<li><strong>Part 3:</strong> Graceful degradation hierarchy when Milvus, Reranker, or Primary LLM degrades</li>
+<li><strong>Part 4:</strong> Semantic Model Routing &amp; FinOps cost optimization (monthly cost modeling)</li>
+<li><strong>Part 5:</strong> Python 3.14 resilient RAG client + interview Q&amp;As</li>
+</ol>
+<hr/>
+<h1 id="m33-3-part-1-graceful-degradation-resilience-stack">Part 1: Graceful Degradation &amp; Resilience Stack</h1>
+<p>In production RAG, <strong>partial success beats total 500 outages</strong>:</p>
+<ul>
+<li>If <strong>Cross-Encoder Reranker</strong> times out (&gt;250ms) → skip reranking and serve RRF-fused top-K directly.</li>
+<li>If <strong>Dense / Milvus</strong> circuit breaker is OPEN → degrade gracefully to <strong>Elasticsearch/BM25 lexical retrieval</strong> + clear telemetry flag.</li>
+<li>If <strong>Primary LLM</strong> returns <code>429</code> / <code>503</code> → fail over via circuit breaker to secondary region/model (e.g. <code>gemini-2.5-flash</code> fallback).</li>
+</ul>
+<h2 id="m33-4-section-1-interactive-monthly-rag-finops-model-r">Section 1. Interactive Monthly RAG FinOps &amp; Model Routing Calculator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [dailyQueries, setDailyQueries] = DIL.useState(50000)}
+{@body const [pctSimple, setPctSimple] = DIL.useState(65)}
+{@body const [cacheHit, setCacheHit] = DIL.useState(25)}
+{@body const uncachedMonthly = dailyQueries * 30 * (1 - cacheHit / 100)}
+{@body const smallCalls = uncachedMonthly * (pctSimple / 100)}
+{@body const largeCalls = uncachedMonthly * (1 - pctSimple / 100)}
+{@body const routedCost = smallCalls * 0.0004 + largeCalls * 0.0045}
+{@body const allLargeCost = dailyQueries * 30 * 0.0045}
+<card gap={3}>
+  <title size="md">Interactive RAG Monthly Cost &amp; Routing Estimator</title>
+  <row><text size="sm">Daily queries: <strong>{dailyQueries.toLocaleString()}</strong></text><spacer/><text size="sm">Routed to fast model: <strong>{pctSimple}%</strong></text></row>
+  <slider min={5000} max={250000} step={5000} value={dailyQueries} onChange={setDailyQueries}/>
+  <slider min={0} max={90} step={5} value={pctSimple} onChange={setPctSimple}/>
+  <row><text size="sm">Semantic cache hit rate: <strong>{cacheHit}%</strong></text></row>
+  <slider min={0} max={60} step={5} value={cacheHit} onChange={setCacheHit}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>Always-Large Baseline</caption><title size="xl">${Math.round(allLargeCost).toLocaleString()}/mo</title></grid-item>
+    <grid-item><caption>Cached + Routed FinOps</caption><title size="xl">${Math.round(routedCost).toLocaleString()}/mo</title></grid-item>
+  </grid>
+  <caption>Estimated savings: {((1 - routedCost / Math.max(1, allLargeCost)) * 100).toFixed(1)}% via caching + complexity routing.</caption>
+</card></script></div>
+<hr/>
+<h1 id="m33-5-part-2-python-3-14-partial-success-fallback-pipe">Part 2: Python 3.14 Partial-Success &amp; Fallback Pipeline</h1>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">retrieve_with_degradation</span><span class="p">(</span>
+    <span class="n">dense_coro</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">sparse_coro</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">reranker_fn</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">timeout_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Run dense + sparse concurrently; degrade gracefully if one channel or reranker fails."""</span>
+    <span class="n">warnings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">dense_hits</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">sparse_hits</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">timeout</span><span class="p">(</span><span class="n">timeout_s</span><span class="p">):</span>
+            <span class="n">res_d</span><span class="p">,</span> <span class="n">res_s</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">dense_coro</span><span class="p">,</span> <span class="n">sparse_coro</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res_d</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dense_degraded:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">res_d</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dense_hits</span> <span class="o">=</span> <span class="n">res_d</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res_s</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sparse_degraded:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">res_s</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">sparse_hits</span> <span class="o">=</span> <span class="n">res_s</span>
+    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"retrieval_timeout_partial"</span><span class="p">)</span>
+
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span><span class="n">dense_hits</span> <span class="o">+</span> <span class="n">sparse_hits</span><span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[],</span> <span class="n">warnings</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">timeout</span><span class="p">(</span><span class="mf">0.25</span><span class="p">):</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">reranker_fn</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span> <span class="n">warnings</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"reranker_bypassed:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">candidates</span><span class="p">[:</span><span class="mi">6</span><span class="p">],</span> <span class="n">warnings</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m33-6-part-3-senior-interview-q-as-module-33-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 33 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99331" variant="standard">
+**Q1. Why is an embedding fallback from Model A to Model B dangerous if they live in different vector spaces?**
+Embeddings from `text-embedding-004` and `bge-m3` are mathematically incompatible—their coordinate spaces do not align. Querying a Milvus collection indexed with Model A using a vector from Model B yields random noise! Only fall back between **identical model replicas**, or degrade to **BM25 lexical search** during embedding API outages.
+
+**Q2. How do you prevent ingestion retry storms from overwhelming Milvus during a partial outage?**
+Route failed ingestion chunks after 3 exponential-backoff+jitter retries into a **Kafka Dead-Letter Queue (DLQ)**, enforce bounded worker concurrency with `asyncio.Semaphore`, and make chunk upserts **idempotent** via deterministic `sha256(doc_id:chunk_index:content_hash)` primary keys.
+</WritingBlock></script></div>
+<h2 id="m33-7-section-2-module-33-revision-cheat-sheet">Section 2. Module 33 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Never mix vector spaces</td>
+<td>Fall back to BM25, never a different embedding model</td>
+</tr>
+<tr>
+<td>Bounded retries + DLQ</td>
+<td>Full jitter + Kafka DLQ + idempotent upsert IDs</td>
+</tr>
+<tr>
+<td>Reranker timeout</td>
+<td>Bypass reranker at &gt;250ms; serve RRF top-K</td>
+</tr>
+<tr>
+<td>FinOps Routing</td>
+<td>Route simple queries to fast/flash models + cache + context compression</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-34.html">Open Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-32.html">&larr; Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</a></div>
+        <div><a href="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

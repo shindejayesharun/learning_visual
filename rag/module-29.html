@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-29" data-title="Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-28.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html" selected>Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-30.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (8)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m29-1-module-29-continuous-evaluation-synthetic-datase">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</a></li>
+<li><a class="" href="#m29-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m29-3-part-1-offline-vs-online-evaluation-lifecycle">Part 1: Offline vs Online Evaluation Lifecycle</a></li>
+<li><a class="lv-toc-h2" href="#m29-4-section-1-golden-dataset-stratification">Section 1. Golden Dataset Stratification</a></li>
+<li><a class="lv-toc-h2" href="#m29-5-section-2-interactive-rag-experimentation-ablati">Section 2. Interactive RAG Experimentation Ablation Explorer</a></li>
+<li><a class="" href="#m29-6-part-2-statistical-significance-ci-cd-quality-ga">Part 2: Statistical Significance &amp; CI/CD Quality Gate</a></li>
+<li><a class="" href="#m29-7-part-3-senior-interview-q-as-module-29-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 29 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m29-8-section-3-module-29-revision-cheat-sheet">Section 3. Module 29 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 29 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Evaluation &amp; Quality Engineering</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m29-1-module-29-continuous-evaluation-synthetic-datase">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 7 — RAG Evaluation and Quality Engineering<br/>
+<strong>Technology:</strong> Python 3.14, uv, Pytest, GitHub Actions, RAGAS, LangSmith, Statistical A/B Testing.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 29 of 40</badge>
+      <badge>Evaluation · Phase 7</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#d97706" width="72.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Golden Sets · CI/CD · A/B</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m29-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Offline CI/CD evaluation vs Online production evaluation (Shadow, Canary &amp; A/B)</li>
+<li><strong>Part 2:</strong> Golden dataset engineering &amp; diverse synthetic question generation (single-hop, multi-hop, unanswerable)</li>
+<li><strong>Part 3:</strong> Controlled RAG experimentation matrix (Chunking × Embeddings × Fusion × Reranking)</li>
+<li><strong>Part 4:</strong> Statistical significance testing (Paired bootstrap &amp; McNemar's test)</li>
+<li><strong>Part 5:</strong> GitHub Actions RAG quality gate + drift monitoring + interview Q&amp;As</li>
+</ol>
+<hr/>
+<h1 id="m29-3-part-1-offline-vs-online-evaluation-lifecycle">Part 1: Offline vs Online Evaluation Lifecycle</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 190" width="100%">
+  <rect x="14" y="62" width="136" height="58" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="82" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Golden Dataset</text>
+  <text x="82" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Curated + Synthetic</text>
+  <path d="M150 91 H182" stroke="currentColor" opacity=".6"/>
+
+  <rect x="182" y="62" width="136" height="58" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="250" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">PR CI Quality Gate</text>
+  <text x="250" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Recall@10, Faithfulness</text>
+  <path d="M318 91 H350" stroke="currentColor" opacity=".6"/>
+
+  <rect x="350" y="62" width="136" height="58" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="418" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Shadow / A-B Test</text>
+  <text x="418" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Live p95 + Feedback</text>
+  <path d="M486 91 H518" stroke="currentColor" opacity=".6"/>
+
+  <rect x="518" y="62" width="108" height="58" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="572" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Drift Loop</text>
+  <text x="572" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Hard prod failures</text>
+</svg>
+</card></script></div>
+<h2 id="m29-4-section-1-golden-dataset-stratification">Section 1. Golden Dataset Stratification</h2>
+<p>A healthy enterprise golden dataset (300–1,000 queries) should be stratified across 5 slices:</p>
+<ul>
+<li><strong>Simple factual (30%)</strong>: Single-chunk lookups and exact identifier queries.</li>
+<li><strong>Multi-hop synthesis (25%)</strong>: Require combining 2–4 chunks across documents.</li>
+<li><strong>Multilingual / code-switched (15%)</strong>: e.g., Marathi/Hindi/Telugu queries over English/regional circulars.</li>
+<li><strong>Unanswerable / out-of-scope (15%)</strong>: Must trigger grounded <strong>abstention</strong>, never hallucination!</li>
+<li><strong>Adversarial &amp; RBAC boundary (15%)</strong>: Prompt injections and restricted-document probes.</li>
+</ul>
+<h2 id="m29-5-section-2-interactive-rag-experimentation-ablati">Section 2. Interactive RAG Experimentation Ablation Explorer</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [cfg, setCfg] = DIL.useState("hybrid_rerank")}
+<card gap={3}>
+  <title size="md">Controlled RAG Experiment Comparison (Illustrative Benchmark)</title>
+  <segmented-control value={cfg} onChange={setCfg} options={[{"label":"Dense Only","value":"dense"},{"label":"Hybrid (RRF)","value":"hybrid"},{"label":"Hybrid + Rerank","value":"hybrid_rerank"}]}/>
+  <Chart content={{"chartType":"bar","xKey":"metric","yAxisMin":0,"yAxisMax":100,"series":[{"dataKey":"dense","label":"Dense Only","color":"#94a3b8"},{"dataKey":"hybrid","label":"Hybrid RRF","color":"#4f6ef7"},{"dataKey":"rerank","label":"Hybrid + Cross-Encoder","color":"#0d9488"}],"data":[{"metric":"Recall@10","dense":74,"hybrid":89,"rerank":91},{"metric":"NDCG@5","dense":66,"hybrid":81,"rerank":92},{"metric":"Faithfulness","dense":79,"hybrid":87,"rerank":94},{"metric":"Abstention Acc","dense":70,"hybrid":82,"rerank":93}]}}/>
+  <caption>Active focus: <strong>{cfg === "dense" ? "Dense-only misses exact policy IDs." : cfg === "hybrid" ? "Hybrid boosts Recall@10 significantly." : "Adding cross-encoder reranking lifts NDCG@5 and Faithfulness."}</strong></caption>
+</card></script></div>
+<hr/>
+<h1 id="m29-6-part-2-statistical-significance-ci-cd-quality-ga">Part 2: Statistical Significance &amp; CI/CD Quality Gate</h1>
+<p>Never ship a chunk-size or embedding change because "average score moved from 0.81 to 0.83 on 40 queries"—check with <strong>paired bootstrap resampling</strong> over the same queries so variance doesn't fool you.</p>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">paired_bootstrap_pvalue</span><span class="p">(</span>
+    <span class="n">scores_baseline</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">scores_candidate</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">n_resamples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Estimate mean delta and one-sided p-value for candidate &gt; baseline."""</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores_baseline</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores_candidate</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">scores_baseline</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Score lists must be non-empty and equal length."</span><span class="p">)</span>
+
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores_baseline</span><span class="p">)</span>
+    <span class="n">diffs</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="o">-</span> <span class="n">b</span> <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">scores_baseline</span><span class="p">,</span> <span class="n">scores_candidate</span><span class="p">)]</span>
+    <span class="n">observed_delta</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">diffs</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+
+    <span class="n">non_positive</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_resamples</span><span class="p">):</span>
+        <span class="n">sample_mean</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">diffs</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="k">if</span> <span class="n">sample_mean</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">non_positive</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">observed_delta</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">non_positive</span> <span class="o">/</span> <span class="n">n_resamples</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>yaml</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># .github/workflows/rag-eval-gate.yml</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RAG Quality Gate</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">eval</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v5</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">astral-sh/setup-uv@v5</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv sync --frozen</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run pytest tests/eval/test_rag_quality_gate.py --maxfail=1</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m29-7-part-3-senior-interview-q-as-module-29-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 29 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99291" variant="standard">
+**Q1. What is the difference between Shadow Deployment and A/B Testing for RAG?**
+In **Shadow Deployment**, production traffic is asynchronously mirrored to the new RAG pipeline without showing its output to users—ideal for measuring latency, Milvus load, and automated faithfulness safely. In **A/B Testing**, live users are randomized to Control vs Treatment to measure real engagement, thumbs-up rate, and task completion.
+
+**Q2. How do you detect data and embedding quality drift in production?**
+Monitor input query embedding centroid distance (cosine drift vs baseline), empty/low-similarity retrieval rates (`top1_score < tau`), abstention rate spikes, and weekly re-scoring of a rolling sample of live traffic via LLM-as-a-Judge.
+</WritingBlock></script></div>
+<h2 id="m29-8-section-3-module-29-revision-cheat-sheet">Section 3. Module 29 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stratified Golden Set</td>
+<td>Includes unanswerable &amp; RBAC queries, not just happy-path lookups</td>
+</tr>
+<tr>
+<td>Single-Variable Ablation</td>
+<td>Change one knob at a time (chunk size OR embedder OR reranker)</td>
+</tr>
+<tr>
+<td>Paired Bootstrap Test</td>
+<td>Verifies gains are statistically significant (<code>p &lt; 0.05</code>)</td>
+</tr>
+<tr>
+<td>CI Quality Gate</td>
+<td>Blocks PRs that regress Recall@10, Faithfulness, or Abstention</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-30.html">Open Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming) →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-28.html">&larr; Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</a></div>
+        <div><a href="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming) &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

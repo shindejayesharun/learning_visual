@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming) — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-30" data-title="Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-29.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html" selected>Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-31.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (7)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m30-1-module-30-production-rag-architecture-with-fasta">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</a></li>
+<li><a class="" href="#m30-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m30-3-part-1-clean-architecture-ports-and-adapters">Part 1: Clean Architecture &amp; Ports and Adapters</a></li>
+<li><a class="lv-toc-h2" href="#m30-4-section-1-recommended-production-project-layout">Section 1. Recommended Production Project Layout</a></li>
+<li><a class="" href="#m30-5-part-2-complete-async-fastapi-sse-streaming-impl">Part 2: Complete Async FastAPI + SSE Streaming Implementation</a></li>
+<li><a class="" href="#m30-6-part-3-senior-interview-q-as-module-30-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 30 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m30-7-section-2-module-30-revision-cheat-sheet">Section 2. Module 30 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 30 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Production Engineering &amp; LLMOps</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m30-1-module-30-production-rag-architecture-with-fasta">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 8 — Production RAG Engineering<br/>
+<strong>Technology:</strong> Python 3.14, uv, FastAPI, Pydantic v2, AsyncIO, Milvus, PostgreSQL, Redis, Kafka, SSE.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 30 of 40</badge>
+      <badge>Production · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="75%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">FastAPI · Ports · SSE · Kafka</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m30-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Clean Architecture &amp; Ports-and-Adapters for RAG systems</li>
+<li><strong>Part 2:</strong> Modular Monolith vs Microservices — when to split ingestion, embedding, retrieval &amp; generation</li>
+<li><strong>Part 3:</strong> AsyncIO parallel fan-out, FastAPI <code>lifespan</code> resource pooling &amp; Kafka ingestion workers</li>
+<li><strong>Part 4:</strong> Server-Sent Events (SSE) &amp; WebSocket token + citation streaming</li>
+<li><strong>Part 5:</strong> Complete file-by-file production FastAPI RAG service + interview Q&amp;As</li>
+</ol>
+<hr/>
+<h1 id="m30-3-part-1-clean-architecture-ports-and-adapters">Part 1: Clean Architecture &amp; Ports and Adapters</h1>
+<p>Never couple LangChain/Milvus/Gemini SDK objects directly into FastAPI routes. Define <strong>domain entities and <code>Protocol</code> ports</strong> in the core layer, and keep Milvus, PostgreSQL, Redis, and Gemini in replaceable <strong>infrastructure adapters</strong>.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 220" width="100%">
+  <rect x="20" y="20" width="130" height="175" rx="10" fill="#4f6ef7" fillOpacity=".1" stroke="#4f6ef7"/>
+  <text x="85" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">API / Transport</text>
+  <text x="85" y="75" textAnchor="middle" fontSize="10" fill="currentColor">FastAPI Routes</text>
+  <text x="85" y="96" textAnchor="middle" fontSize="10" fill="currentColor">JWT / RBAC Deps</text>
+  <text x="85" y="117" textAnchor="middle" fontSize="10" fill="currentColor">SSE Streamer</text>
+  <text x="85" y="138" textAnchor="middle" fontSize="10" fill="currentColor">Rate Limiter</text>
+  <path d="M150 108 H195" stroke="currentColor" opacity=".6"/>
+
+  <rect x="195" y="20" width="215" height="175" rx="10" fill="#0d9488" fillOpacity=".1" stroke="#0d9488"/>
+  <text x="302" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Domain &amp; Use Cases</text>
+  <text x="302" y="75" textAnchor="middle" fontSize="10" fill="currentColor">VectorStorePort (Protocol)</text>
+  <text x="302" y="96" textAnchor="middle" fontSize="10" fill="currentColor">RerankerPort (Protocol)</text>
+  <text x="302" y="117" textAnchor="middle" fontSize="10" fill="currentColor">LLMPort (Protocol)</text>
+  <text x="302" y="142" textAnchor="middle" fontSize="10" fontWeight="bold" fill="currentColor">RAGQueryOrchestrator</text>
+  <text x="302" y="162" textAnchor="middle" fontSize="9.5" fill="currentColor">Zero SDK imports here</text>
+  <path d="M410 108 H455" stroke="currentColor" opacity=".6"/>
+
+  <rect x="455" y="20" width="165" height="175" rx="10" fill="#7c3aed" fillOpacity=".1" stroke="#7c3aed"/>
+  <text x="537" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Adapters &amp; Infra</text>
+  <text x="537" y="75" textAnchor="middle" fontSize="10" fill="currentColor">MilvusHybridAdapter</text>
+  <text x="537" y="96" textAnchor="middle" fontSize="10" fill="currentColor">ElasticsearchBM25</text>
+  <text x="537" y="117" textAnchor="middle" fontSize="10" fill="currentColor">RedisSemanticCache</text>
+  <text x="537" y="138" textAnchor="middle" fontSize="10" fill="currentColor">KafkaIngestConsumer</text>
+  <text x="537" y="159" textAnchor="middle" fontSize="10" fill="currentColor">Gemini / vLLM Client</text>
+</svg>
+</card></script></div>
+<h2 id="m30-4-section-1-recommended-production-project-layout">Section 1. Recommended Production Project Layout</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>text</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span>rag_platform/
+├── pyproject.toml              # uv-managed Python 3.14 dependencies
+├── src/rag_platform/
+│   ├── domain/
+│   │   ├── models.py           # Principal, Chunk, Citation, AnswerEvent
+│   │   └── ports.py            # EmbedderPort, RetrieverPort, RerankerPort, LLMPort
+│   ├── application/
+│   │   ├── query_service.py    # Async parallel retrieval + RRF + streaming
+│   │   └── ingest_service.py   # Idempotent Kafka document consumer
+│   ├── infrastructure/
+│   │   ├── milvus_repo.py
+│   │   ├── postgres_repo.py
+│   │   ├── redis_cache.py
+│   │   └── gemini_client.py
+│   └── api/
+│       ├── main.py             # FastAPI lifespan, middleware, routers
+│       └── routes_rag.py       # POST /v1/rag/query &amp; /v1/rag/stream (SSE)
+└── tests/
+</pre></div>
+</div>
+<hr/>
+<h1 id="m30-5-part-2-complete-async-fastapi-sse-streaming-impl">Part 2: Complete Async FastAPI + SSE Streaming Implementation</h1>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">QueryRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">question</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">2000</span><span class="p">)</span>
+    <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RetrieverPort</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">retrieve_dense</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span> <span class="o">...</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">retrieve_sparse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span> <span class="o">...</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LLMPort</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chunks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span> <span class="o">...</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RAGOrchestrator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retriever</span><span class="p">:</span> <span class="n">RetrieverPort</span><span class="p">,</span> <span class="n">llm</span><span class="p">:</span> <span class="n">LLMPort</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_retriever</span> <span class="o">=</span> <span class="n">retriever</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_llm</span> <span class="o">=</span> <span class="n">llm</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_rag_events</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">timeout</span><span class="p">(</span><span class="mf">12.0</span><span class="p">):</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">tg</span><span class="p">:</span>
+                <span class="n">t_dense</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_retriever</span><span class="o">.</span><span class="n">retrieve_dense</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">,</span> <span class="n">top_k</span> <span class="o">*</span> <span class="mi">3</span><span class="p">))</span>
+                <span class="n">t_sparse</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_retriever</span><span class="o">.</span><span class="n">retrieve_sparse</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">,</span> <span class="n">top_k</span> <span class="o">*</span> <span class="mi">3</span><span class="p">))</span>
+
+            <span class="n">merged</span> <span class="o">=</span> <span class="p">(</span><span class="n">t_dense</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="o">+</span> <span class="n">t_sparse</span><span class="o">.</span><span class="n">result</span><span class="p">())[:</span><span class="n">top_k</span><span class="p">]</span>
+            <span class="c1"># 1. Emit citations frame first so UI renders source cards immediately</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"event: citations</span><span class="se">\n</span><span class="s2">data: </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'sources'</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="s1">'id'</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span><span class="w"> </span><span class="s1">'uri'</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'uri'</span><span class="p">)}</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">merged</span><span class="p">]})</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+
+            <span class="c1"># 2. Stream LLM tokens incrementally</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_llm</span><span class="o">.</span><span class="n">stream_answer</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">merged</span><span class="p">):</span>
+                <span class="k">yield</span> <span class="sa">f</span><span class="s2">"event: token</span><span class="se">\n</span><span class="s2">data: </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'delta'</span><span class="p">:</span><span class="w"> </span><span class="n">token</span><span class="p">})</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+
+            <span class="k">yield</span> <span class="s2">"event: done</span><span class="se">\n</span><span class="s2">data: </span><span class="si">{}</span><span class="se">\n\n</span><span class="s2">"</span>
+
+
+<span class="nd">@asynccontextmanager</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">FastAPI</span><span class="p">):</span>
+    <span class="c1"># Initialize shared HTTPX pools, Milvus, Redis, PG pools once at startup</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">orchestrator</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Inject wired RAGOrchestrator here</span>
+    <span class="k">yield</span>
+    <span class="c1"># Drain background tasks &amp; close connection pools gracefully</span>
+
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Enterprise RAG Service"</span><span class="p">,</span> <span class="n">lifespan</span><span class="o">=</span><span class="n">lifespan</span><span class="p">)</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/v1/rag/stream"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_query</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="n">QueryRequest</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StreamingResponse</span><span class="p">:</span>
+    <span class="n">orchestrator</span><span class="p">:</span> <span class="n">RAGOrchestrator</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">orchestrator</span>
+    <span class="n">tenant_id</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"X-Tenant-ID"</span><span class="p">,</span> <span class="s2">"public"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span>
+        <span class="n">orchestrator</span><span class="o">.</span><span class="n">stream_rag_events</span><span class="p">(</span><span class="n">payload</span><span class="o">.</span><span class="n">question</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">,</span> <span class="n">payload</span><span class="o">.</span><span class="n">top_k</span><span class="p">),</span>
+        <span class="n">media_type</span><span class="o">=</span><span class="s2">"text/event-stream"</span><span class="p">,</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cache-Control"</span><span class="p">:</span> <span class="s2">"no-cache"</span><span class="p">,</span> <span class="s2">"X-Accel-Buffering"</span><span class="p">:</span> <span class="s2">"no"</span><span class="p">},</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m30-6-part-3-senior-interview-q-as-module-30-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 30 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99301" variant="standard">
+**Q1. Why choose Server-Sent Events (SSE) over WebSockets for RAG streaming?**
+Most RAG Q&A interactions are **request-response with unidirectional server-to-client token streaming**. SSE runs over standard HTTP/2, works seamlessly with Kubernetes Ingress/load balancers, supports automatic client reconnection, and avoids WebSocket stateful connection sticky-session complexity. Use WebSockets only when you need bidirectional full-duplex audio/voice interruption.
+
+**Q2. Why use a Modular Monolith first instead of 5 separate microservices?**
+A modular monolith with strict Clean Architecture boundaries (`domain`, `application`, `infrastructure`) gives zero network serialization overhead between retrieval, reranking, and prompt assembly while keeping heavy async **Kafka ingestion/OCR workers** as separate horizontally scalable worker pods.
+</WritingBlock></script></div>
+<h2 id="m30-7-section-2-module-30-revision-cheat-sheet">Section 2. Module 30 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Production Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dependency Isolation</td>
+<td>Core domain depends only on Python <code>Protocol</code> ports</td>
+</tr>
+<tr>
+<td>Connection Reuse</td>
+<td>Create Milvus/PG/Redis/HTTPX pools once in FastAPI <code>lifespan</code></td>
+</tr>
+<tr>
+<td>Ingestion vs Query</td>
+<td>Decouple heavy OCR/chunking into async Kafka consumers</td>
+</tr>
+<tr>
+<td>Streaming UX</td>
+<td>Emit <code>event: citations</code> + <code>event: token</code> over SSE with <code>X-Accel-Buffering: no</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-31.html">Open Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-29.html">&larr; Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</a></div>
+        <div><a href="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

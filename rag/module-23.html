@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-23" data-title="Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-22.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html" selected>Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-24.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (11)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m23-1-module-23-multimodal-rag-text-images-tables-audi">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</a></li>
+<li><a class="" href="#m23-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m23-3-part-1-why-text-only-rag-fails-on-real-documents">Part 1: Why Text-Only RAG Fails on Real Documents</a></li>
+<li><a class="" href="#m23-4-part-2-mathematical-foundations-contrastive-alig">Part 2: Mathematical Foundations — Contrastive Alignment &amp; MaxSim</a></li>
+<li><a class="lv-toc-h2" href="#m23-5-section-1-clip-siglip-infonce-contrastive-loss">Section 1. CLIP / SigLIP InfoNCE Contrastive Loss</a></li>
+<li><a class="lv-toc-h2" href="#m23-6-section-2-colpali-late-interaction-maxsim-scorin">Section 2. ColPali Late Interaction (MaxSim) Scoring</a></li>
+<li><a class="lv-toc-h2" href="#m23-8-section-3-interactive-multimodal-storage-maxsim-">Section 3. Interactive Multimodal Storage &amp; MaxSim Budget Calculator</a></li>
+<li><a class="" href="#m23-9-part-3-production-python-3-14-multimodal-pipelin">Part 3: Production Python 3.14 Multimodal Pipeline</a></li>
+<li><a class="lv-toc-h2" href="#m23-10-section-4-audio-video-rag-time-aligned-chunking">Section 4. Audio &amp; Video RAG Time-Aligned Chunking</a></li>
+<li><a class="" href="#m23-11-part-4-security-exercises-interview-q-as">Part 4: Security, Exercises &amp; Interview Q&amp;As</a></li>
+<li><a class="lv-toc-h2" href="#m23-12-section-5-module-23-revision-cheat-sheet">Section 5. Module 23 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 23 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Generation, Frameworks &amp; Agentic RAG</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m23-1-module-23-multimodal-rag-text-images-tables-audi">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 6 — Advanced and Agentic RAG Architectures<br/>
+<strong>Technology:</strong> Python 3.14, uv, PyTorch, Transformers, CLIP / SigLIP, ColPali, PyMuPDF, Docling, Milvus, FastAPI, Gemini / Vision-Language Models.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 23 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="57.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">CLIP · ColPali · VLMs</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m23-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Why text-only RAG fails on scanned forms, charts, engineering diagrams &amp; dense tables</li>
+<li><strong>Part 2:</strong> Multimodal embedding spaces — CLIP, SigLIP &amp; joint image-text contrastive learning</li>
+<li><strong>Part 3:</strong> Three production Multimodal RAG architectures (Captioning, Joint Embedding, ColPali Late Interaction)</li>
+<li><strong>Part 4:</strong> Visual Document Retrieval with ColPali &amp; MaxSim patch scoring</li>
+<li><strong>Part 5:</strong> Audio &amp; video RAG pipelines (ASR timestamps, keyframes, multimodal chunking)</li>
+<li><strong>Part 6:</strong> Python 3.14 + <code>uv</code> production Multimodal RAG implementation</li>
+<li><strong>Part 7:</strong> Security, latency/memory engineering, exercises, senior interview Q&amp;As &amp; cheat sheet</li>
+</ol>
+<hr/>
+<h1 id="m23-3-part-1-why-text-only-rag-fails-on-real-documents">Part 1: Why Text-Only RAG Fails on Real Documents</h1>
+<p>Real enterprise and government PDFs contain <strong>flowcharts, scanned stamps, multi-column financial tables, architectural blueprints, and bar charts</strong>. Traditional OCR flattens spatial layout and silently destroys visual semantics.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 240" width="100%">
+  <rect x="16" y="18" width="140" height="54" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="86" y="42" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">PDF / Scan / Video</text>
+  <text x="86" y="59" textAnchor="middle" fontSize="10" fill="currentColor">Pages, charts, frames</text>
+
+  <path d="M156 45 H208 V28 H238 M156 45 H208 V115 H238 M156 45 H208 V195 H238" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="238" y="8" width="190" height="46" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="333" y="29" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path A: VLM Caption + Text Index</text>
+  <text x="333" y="45" textAnchor="middle" fontSize="10" fill="currentColor">Dense/BM25 over rich captions</text>
+
+  <rect x="238" y="92" width="190" height="46" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="333" y="113" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path B: CLIP / SigLIP Joint Space</text>
+  <text x="333" y="129" textAnchor="middle" fontSize="10" fill="currentColor">1 vector per image &amp; text</text>
+
+  <rect x="238" y="174" width="190" height="46" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="333" y="195" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path C: ColPali Patch Multi-Vector</text>
+  <text x="333" y="211" textAnchor="middle" fontSize="10" fill="currentColor">~1024 patch vectors/page (MaxSim)</text>
+
+  <path d="M428 31 H475 V115 H500 M428 115 H500 M428 197 H475 V115" fill="none" stroke="currentColor" opacity=".55"/>
+  <rect x="500" y="84" width="124" height="62" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="562" y="111" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">VLM Grounded</text>
+  <text x="562" y="128" textAnchor="middle" fontSize="11" fill="currentColor">Answer + Page Ref</text>
+</svg>
+</card></script></div>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Indexing Speed</th>
+<th>Storage Cost</th>
+<th>Exact Text-in-Image Accuracy</th>
+<th>Best Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path A: VLM Captioning</td>
+<td>Slow (LLM per image)</td>
+<td>Very Low (1 text vector)</td>
+<td>Medium (depends on caption completeness)</td>
+<td>Charts, photos alongside existing text Milvus</td>
+</tr>
+<tr>
+<td>Path B: CLIP / SigLIP</td>
+<td>Fast</td>
+<td>Low (1 vector / image)</td>
+<td>Poor on dense small text</td>
+<td>Product photos, visual similarity, keyframes</td>
+</tr>
+<tr>
+<td>Path C: ColPali (Late Interaction)</td>
+<td>Fast (GPU vision pass)</td>
+<td>High (~1024 vectors / page)</td>
+<td>Very High (preserves layout &amp; tables)</td>
+<td>Complex scanned PDFs, forms, blueprints</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h1 id="m23-4-part-2-mathematical-foundations-contrastive-alig">Part 2: Mathematical Foundations — Contrastive Alignment &amp; MaxSim</h1>
+<h2 id="m23-5-section-1-clip-siglip-infonce-contrastive-loss">Section 1. CLIP / SigLIP InfoNCE Contrastive Loss</h2>
+<p>Given <span class="lv-math-inline" data-tex="N"></span> paired image-text examples <span class="lv-math-inline" data-tex="\{(I_i, T_i)\}_{i=1}^N"></span> with L2-normalized image embeddings <span class="lv-math-inline" data-tex="u_i \in \mathbb{R}^d"></span> and text embeddings <span class="lv-math-inline" data-tex="v_i \in \mathbb{R}^d"></span>, CLIP maximizes cosine similarity of matched pairs using temperature <span class="lv-math-inline" data-tex="\tau"></span>:</p>
+<div class="lv-math-block" data-tex="\mathcal{L}_{I \to T} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp((u_i \cdot v_i)/\tau)}{\sum_{j=1}^{N} \exp((u_i \cdot v_j)/\tau)}"></div>
+<h2 id="m23-6-section-2-colpali-late-interaction-maxsim-scorin">Section 2. ColPali Late Interaction (MaxSim) Scoring</h2>
+<p>Instead of compressing an entire PDF page into one vector, ColPali splits page <span class="lv-math-inline" data-tex="P"></span> into <span class="lv-math-inline" data-tex="N_p"></span> image patches (e.g. <span class="lv-math-inline" data-tex="32 \times 32 = 1024"></span> patch embeddings <span class="lv-math-inline" data-tex="E_P \in \mathbb{R}^{N_p \times d}"></span>) and scores each query token <span class="lv-math-inline" data-tex="q_i \in E_Q"></span> against its <strong>best-matching page patch</strong>:</p>
+<div class="lv-math-block" data-tex="\operatorname{MaxSim}(Q, P) = \sum_{i=1}^{|Q|} \max_{j=1}^{N_p} \left( q_i \cdot p_j \right)"></div>
+<h3 id="m23-7-manual-calculation-example">Manual Calculation Example</h3>
+<p>Suppose query <span class="lv-math-inline" data-tex="Q"></span> has 2 tokens (<code>"pension"</code>, <code>"table"</code>), and Page 1 has 3 patches:</p>
+<ul>
+<li>Token 1 similarities with patches: <span class="lv-math-inline" data-tex="[0.84, 0.21, 0.40] \Rightarrow \max = 0.84"></span></li>
+<li>Token 2 similarities with patches: <span class="lv-math-inline" data-tex="[0.19, 0.91, 0.35] \Rightarrow \max = 0.91"></span></li>
+<li><span class="lv-math-inline" data-tex="\operatorname{MaxSim}(Q, P_1) = 0.84 + 0.91 = 1.75"></span></li>
+</ul>
+<h2 id="m23-8-section-3-interactive-multimodal-storage-maxsim-">Section 3. Interactive Multimodal Storage &amp; MaxSim Budget Calculator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [pages, setPages] = DIL.useState(10000)}
+{@body const [mode, setMode] = DIL.useState("colpali")}
+{@body const [dim, setDim] = DIL.useState(128)}
+{@body const [quant, setQuant] = DIL.useState("fp16")}
+{@body const bytesPerNum = quant === "fp32" ? 4 : quant === "fp16" ? 2 : 0.125}
+{@body const vecsPerPage = mode === "colpali" ? 1024 : 1}
+{@body const totalVecs = pages * vecsPerPage}
+{@body const mb = (totalVecs * dim * bytesPerNum) / (1024 * 1024)}
+<card gap={3}>
+  <title size="md">Multimodal Vector Storage Estimator</title>
+  <segmented-control value={mode} onChange={setMode} options={[{"label":"ColPali (1024 patches/page)","value":"colpali"},{"label":"Single Vector (CLIP/Caption)","value":"single"}]}/>
+  <segmented-control value={quant} onChange={setQuant} options={[{"label":"FP32 (4B)","value":"fp32"},{"label":"FP16 (2B)","value":"fp16"},{"label":"Binary (1-bit)","value":"bin"}]}/>
+  <row>
+    <text size="sm">PDF Pages: <strong>{pages.toLocaleString()}</strong></text>
+    <spacer/>
+    <text size="sm">Vector Dim: <strong>{dim}</strong></text>
+  </row>
+  <slider min={1000} max={100000} step={1000} value={pages} onChange={setPages}/>
+  <slider min={128} max={1024} step={128} value={dim} onChange={setDim}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item>
+      <caption>Total vectors stored</caption>
+      <title size="xl">{totalVecs.toLocaleString()}</title>
+    </grid-item>
+    <grid-item>
+      <caption>Raw vector memory</caption>
+      <title size="xl">{mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(1) + " MB"}</title>
+    </grid-item>
+  </grid>
+</card></script></div>
+<hr/>
+<h1 id="m23-9-part-3-production-python-3-14-multimodal-pipelin">Part 3: Production Python 3.14 Multimodal Pipeline</h1>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PageAsset</span><span class="p">:</span>
+    <span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">page_num</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">image_b64</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">extracted_text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">content_hash</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">access_level</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">VisionLanguageModel</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">summarize_visual</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_b64</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context_hint</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">answer_with_pages</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PageAsset</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_maxsim_score</span><span class="p">(</span><span class="n">query_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">page_patches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Exact late-interaction MaxSim scoring between query token vectors and page patch vectors."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">query_tokens</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">page_patches</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">query_tokens</span><span class="p">:</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">qi</span> <span class="o">*</span> <span class="n">pj</span> <span class="k">for</span> <span class="n">qi</span><span class="p">,</span> <span class="n">pj</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">page_patches</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">best</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">encode_image_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">),</span> <span class="n">digest</span>
+</pre></div>
+</div>
+<h2 id="m23-10-section-4-audio-video-rag-time-aligned-chunking">Section 4. Audio &amp; Video RAG Time-Aligned Chunking</h2>
+<p>For video/audio knowledge bases (lectures, citizen helpdesk calls, hearings):</p>
+<ol>
+<li>Transcribe with Whisper / Chirp keeping word-level timestamps <code>[t_start, t_end]</code>.</li>
+<li>Group segments into 30–60s windows with 5s overlap, preserving <code>(media_id, t_start, t_end)</code>.</li>
+<li>Extract 1 keyframe per scene change or every 10s; link each keyframe to its overlapping transcript window so retrieval returns <strong>exact deep-linked timestamps</strong> (<code>?t=142s</code>).</li>
+</ol>
+<hr/>
+<h1 id="m23-11-part-4-security-exercises-interview-q-as">Part 4: Security, Exercises &amp; Interview Q&amp;As</h1>
+<ul>
+<li><strong>Visual Prompt Injection Defense:</strong> Never blindly pass unverified user-uploaded images into privileged VLM tool-calling agents. OCR/caption untrusted images in a sandboxed non-tool VLM call, strip hidden white-on-white instruction text, and enforce ACLs on <code>doc_id</code> before rendering page thumbnails.</li>
+</ul>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99231" variant="standard">
+**Q1. Why does ColPali outperform OCR + chunking on complex scanned tables and forms?**
+OCR serializes 2D spatial tables into 1D text strings, losing row/column alignment and visual cues (checkboxes, stamps, diagrams). ColPali feeds the raw page image directly through a Vision-Language Model encoder into patch embeddings and preserves fine-grained spatial matching via late-interaction MaxSim.
+
+**Q2. How do you control ColPali storage cost at 1 million+ pages?**
+Use two-stage retrieval: store compact binary-quantized (1-bit per dim, 32x smaller) patch vectors in Milvus/Qdrant for fast first-stage candidate generation (top-100 pages), then load FP16 patch tensors only for those 100 pages to compute exact MaxSim reranking before sending the top 3–5 page images to the VLM.
+</WritingBlock></script></div>
+<h2 id="m23-12-section-5-module-23-revision-cheat-sheet">Section 5. Module 23 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Key Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLM Captioning Path</td>
+<td>Lowest storage, works with standard hybrid RAG, loses fine layout detail</td>
+</tr>
+<tr>
+<td>CLIP / SigLIP</td>
+<td>Good for visual similarity &amp; frames; weak on dense text in PDFs</td>
+</tr>
+<tr>
+<td>ColPali</td>
+<td>Patch multi-vectors + MaxSim; state-of-the-art for complex PDF pages</td>
+</tr>
+<tr>
+<td>Binary Quantization</td>
+<td>Cuts ColPali multi-vector memory by ~32x for stage-1 retrieval</td>
+</tr>
+<tr>
+<td>Video/Audio RAG</td>
+<td>Align ASR transcript windows + scene keyframes by <code>(t_start, t_end)</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-24.html">Open Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-22.html">&larr; Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</a></div>
+        <div><a href="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

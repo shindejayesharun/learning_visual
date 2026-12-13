@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 32: Performance Optimization, Semantic Caching &amp; Load Testing — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-32" data-title="Module 32: Performance Optimization, Semantic Caching &amp; Load Testing">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-31.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html" selected>Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-33.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (8)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m32-1-module-32-performance-optimization-semantic-cach">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</a></li>
+<li><a class="" href="#m32-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m32-3-part-1-latency-anatomy-multi-tier-caching">Part 1: Latency Anatomy &amp; Multi-Tier Caching</a></li>
+<li><a class="lv-toc-h2" href="#m32-4-section-1-interactive-cache-hit-rate-p95-latency">Section 1. Interactive Cache Hit Rate &amp; p95 Latency Simulator</a></li>
+<li><a class="" href="#m32-5-part-2-acl-scoped-semantic-cache-invalidation">Part 2: ACL-Scoped Semantic Cache &amp; Invalidation</a></li>
+<li><a class="lv-toc-h2" href="#m32-6-section-2-load-testing-with-k6">Section 2. Load Testing with k6</a></li>
+<li><a class="" href="#m32-7-part-3-senior-interview-q-as-module-32-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 32 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m32-8-section-3-module-32-revision-cheat-sheet">Section 3. Module 32 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 32 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Production Engineering &amp; LLMOps</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m32-1-module-32-performance-optimization-semantic-cach">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 8 — Production RAG Engineering<br/>
+<strong>Technology:</strong> Python 3.14, uv, Redis Vector Search, AsyncIO, vLLM, Locust, k6.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 32 of 40</badge>
+      <badge>Performance · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="80%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">TTFT · p95 · Semantic Cache</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m32-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> End-to-end RAG latency anatomy — p50, p95, p99 &amp; Time to First Token (TTFT)</li>
+<li><strong>Part 2:</strong> Four caching tiers — Exact Response, Query Embedding, Retrieval Result &amp; Semantic Cache</li>
+<li><strong>Part 3:</strong> Cache invalidation on document update/delete &amp; threshold tuning</li>
+<li><strong>Part 4:</strong> Embedding batching, connection pooling &amp; vLLM continuous batching / prefix caching</li>
+<li><strong>Part 5:</strong> Load testing with Locust &amp; k6 + Python implementation + interview Q&amp;As</li>
+</ol>
+<hr/>
+<h1 id="m32-3-part-1-latency-anatomy-multi-tier-caching">Part 1: Latency Anatomy &amp; Multi-Tier Caching</h1>
+<p>Tail latency (<strong>p95 / p99</strong>) degrades dramatically when retrieval stages run sequentially or connection pools exhaust under load.</p>
+<h2 id="m32-4-section-1-interactive-cache-hit-rate-p95-latency">Section 1. Interactive Cache Hit Rate &amp; p95 Latency Simulator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [hitRate, setHitRate] = DIL.useState(35)}
+{@body const [parallel, setParallel] = DIL.useState(true)}
+{@body const [useRerank, setUseRerank] = DIL.useState(true)}
+{@body const cacheMissTtft = 40 + 85 + (parallel ? 95 : 175) + (useRerank ? 130 : 0) + 280}
+{@body const cacheHitTtft = 45}
+{@body const avgTtft = Math.round((hitRate / 100) * cacheHitTtft + (1 - hitRate / 100) * cacheMissTtft)}
+<card gap={3}>
+  <title size="md">Time-to-First-Token (TTFT) &amp; Semantic Cache Simulator</title>
+  <checkbox checked={parallel} onChange={setParallel}>Parallel dense + sparse retrieval + async pooling</checkbox>
+  <checkbox checked={useRerank} onChange={setUseRerank}>Cross-encoder reranking enabled</checkbox>
+  <row><text size="sm">Semantic cache hit rate: <strong>{hitRate}%</strong></text><spacer/><text size="sm">Miss TTFT: <strong>{cacheMissTtft} ms</strong></text></row>
+  <slider min={0} max={80} step={5} value={hitRate} onChange={setHitRate}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>Weighted Mean TTFT</caption><title size="xl">{avgTtft} ms</title></grid-item>
+    <grid-item><caption>Cache Hit TTFT</caption><title size="xl">{cacheHitTtft} ms</title></grid-item>
+  </grid>
+</card></script></div>
+<hr/>
+<h1 id="m32-5-part-2-acl-scoped-semantic-cache-invalidation">Part 2: ACL-Scoped Semantic Cache &amp; Invalidation</h1>
+<p>A semantic cache embeds the incoming query, searches Redis/Milvus for a cached query from the <strong>same <code>(tenant_id, acl_hash)</code></strong> with cosine similarity <span class="lv-math-inline" data-tex="\ge \tau_{\text{cache}}"></span> (typically <code>0.93–0.96</code>), and returns the cached response + citations immediately.</p>
+<ul>
+<li><strong>Dangerous false-positive trap:</strong> Queries differing only by a number, year, or negate (<code>"2024 leave policy"</code> vs <code>"2025 leave policy"</code>) have &gt;0.96 embedding similarity! Always extract <strong>year/entity/numeric slots</strong> or require exact match on extracted filters before serving a semantic cache hit.</li>
+<li><strong>Invalidation:</strong> Tag cached entries with <code>doc_ids</code> used in their citations (<code>SADD doc_cache:{doc_id} {cache_key}</code>) so when a document updates in Kafka, you immediately invalidate every affected cached answer.</li>
+</ul>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CacheLookup</span><span class="p">:</span>
+    <span class="n">hit</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">similarity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_strict_slots</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Extract years &amp; numeric IDs so 2024 vs 2025 queries never collide in semantic cache."""</span>
+    <span class="n">nums</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\b\d+(?:\.\d+)?\b"</span><span class="p">,</span> <span class="n">query</span><span class="p">))</span>
+    <span class="k">return</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_cache_partition_key</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">acl_levels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">acl_sig</span> <span class="o">=</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">acl_levels</span><span class="p">))</span>
+    <span class="n">slots</span> <span class="o">=</span> <span class="n">extract_strict_slots</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tenant_id</span><span class="si">}</span><span class="s2">::</span><span class="si">{</span><span class="n">acl_sig</span><span class="si">}</span><span class="s2">::</span><span class="si">{</span><span class="n">slots</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">24</span><span class="p">]</span>
+</pre></div>
+</div>
+<h2 id="m32-6-section-2-load-testing-with-k6">Section 2. Load Testing with k6</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>javascript</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="k">import</span><span class="w"> </span><span class="nx">http</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'k6/http'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">check</span><span class="p">,</span><span class="w"> </span><span class="nx">sleep</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'k6'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">stages</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">duration</span><span class="o">:</span><span class="w"> </span><span class="s1">'1m'</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="o">:</span><span class="w"> </span><span class="mf">50</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">duration</span><span class="o">:</span><span class="w"> </span><span class="s1">'3m'</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="o">:</span><span class="w"> </span><span class="mf">150</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">duration</span><span class="o">:</span><span class="w"> </span><span class="s1">'1m'</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nx">thresholds</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">http_req_failed</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'rate&lt;0.01'</span><span class="p">],</span>
+<span class="w">    </span><span class="nx">http_req_duration</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'p(95)&lt;1500'</span><span class="p">],</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span>
+<span class="w">    </span><span class="s1">'http://localhost:8000/v1/rag/query'</span><span class="p">,</span>
+<span class="w">    </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">question</span><span class="o">:</span><span class="w"> </span><span class="s1">'How do citizens apply for solar subsidy?'</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="p">,</span><span class="w"> </span><span class="s1">'X-Tenant-ID'</span><span class="o">:</span><span class="w"> </span><span class="s1">'gov_mh'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'status is 200'</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">200</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m32-7-part-3-senior-interview-q-as-module-32-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 32 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99321" variant="standard">
+**Q1. Why does vLLM Automatic Prefix Caching (APC) accelerate RAG drastically?**
+In RAG, the system prompt, formatting instructions, and often shared policy blocks form an identical prefix across requests. Prefix caching reuses computed KV-cache blocks for shared prefixes, slashing Time to First Token (TTFT) and GPU compute cost by 40–70% on repeated system prompts and multi-turn histories.
+
+**Q2. How do you prevent semantic cache collisions on dates or policy numbers?**
+Combine vector similarity (\(\ge 0.95\)) with **strict slot matching** (extracted years, form IDs, section numbers, and tenant/ACL signature). If the numeric slots differ, treat it as a cache miss.
+</WritingBlock></script></div>
+<h2 id="m32-8-section-3-module-32-revision-cheat-sheet">Section 3. Module 32 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Optimization</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Async <code>TaskGroup</code> retrieval</td>
+<td>Cuts retrieval time from sum to <code>max(dense, sparse)</code></td>
+</tr>
+<tr>
+<td>Dynamic embedding batching</td>
+<td>Saturates GPU / reduces API round-trips during ingestion</td>
+</tr>
+<tr>
+<td>Semantic Cache + Slot Guard</td>
+<td>Drops hit TTFT to &lt;50ms safely without <code>2024</code>/<code>2025</code> collisions</td>
+</tr>
+<tr>
+<td>vLLM Prefix Caching</td>
+<td>Reuses KV-cache for shared system prompts &amp; multi-turn context</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-33.html">Open Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-31.html">&larr; Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</a></div>
+        <div><a href="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

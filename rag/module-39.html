@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-39" data-title="Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-38.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html" selected>Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-40.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (4)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m39-1-module-39-enterprise-production-capstone-ii-mult">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</a></li>
+<li><a class="" href="#m39-2-multi-agent-federated-architecture">Multi-Agent Federated Architecture</a></li>
+<li><a class="lv-toc-h2" href="#m39-3-section-1-federated-dispatcher-implementation">Section 1. Federated Dispatcher Implementation</a></li>
+<li><a class="lv-toc-h2" href="#m39-4-section-2-system-design-trade-offs-summary">Section 2. System Design Trade-Offs Summary</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 39 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Research, Capstones &amp; Interview Mastery</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m39-1-module-39-enterprise-production-capstone-ii-mult">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 9 — Research, Capstone and Interview Mastery<br/>
+<strong>Technology:</strong> Python 3.14, uv, LangGraph, Neo4j, Milvus, PostgreSQL (pgvector + RLS), MCP, OpenTelemetry, RAGAS.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 39 of 40</badge>
+      <badge>Capstone II · Phase 9</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#0c9b83" width="97.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">10–12 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">LangGraph · Neo4j · SQL · MCP</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m39-2-multi-agent-federated-architecture">Multi-Agent Federated Architecture</h1>
+<p>Capstone II extends Capstone I into an <strong>autonomous federated intelligence platform</strong> where a LangGraph Supervisor dynamically routes and fans out across four distinct backends: <strong>Milvus Hybrid RAG</strong>, <strong>Neo4j GraphRAG</strong>, <strong>PostgreSQL Read-Only Text-to-SQL</strong>, and <strong>Live MCP Enterprise Connectors</strong> (Google Drive / Jira).</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 240" width="100%">
+  <rect x="210" y="12" width="220" height="44" rx="8" fill="#4f6ef7" fillOpacity=".14" stroke="#4f6ef7"/>
+  <text x="320" y="31" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">LangGraph Supervisor Planner</text>
+  <text x="320" y="47" textAnchor="middle" fontSize="9.5" fill="currentColor">Decompose + Parallel Send + Budget</text>
+
+  <path d="M320 56 V76 M320 76 H82 V98 M320 76 H240 V98 M320 76 H400 V98 M320 76 H558 V98" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="18" y="98" width="128" height="52" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="82" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Vector Worker</text>
+  <text x="82" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus + BM25</text>
+
+  <rect x="176" y="98" width="128" height="52" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="240" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Graph Worker</text>
+  <text x="240" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Neo4j 2-Hop + PPR</text>
+
+  <rect x="336" y="98" width="128" height="52" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="400" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">SQL Worker</text>
+  <text x="400" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">SQLGlot + PG RLS</text>
+
+  <rect x="494" y="98" width="128" height="52" rx="8" fill="#3b82f6" fillOpacity=".12" stroke="#3b82f6"/>
+  <text x="558" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">MCP Worker</text>
+  <text x="558" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Drive / Jira Live</text>
+
+  <path d="M82 150 V172 H320 M240 150 V172 H320 M400 150 V172 H320 M558 150 V172 H320 V188" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="170" y="188" width="300" height="40" rx="8" fill="#16a34a" fillOpacity=".14" stroke="#16a34a"/>
+  <text x="320" y="212" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Evidence Fusion + Grounding Verifier + Citations</text>
+</svg>
+</card></script></div>
+<h2 id="m39-3-section-1-federated-dispatcher-implementation">Section 1. Federated Dispatcher Implementation</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WorkerResult</span><span class="p">:</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span>
+    <span class="n">latency_ms</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FederatedRAGCoordinator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Executes specialized retrieval workers in parallel with strict per-worker timeouts."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span> <span class="o">=</span> <span class="n">workers</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_run_one</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">principal</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">WorkerResult</span><span class="p">:</span>
+        <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
+        <span class="n">t0</span> <span class="o">=</span> <span class="n">loop</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">timeout</span><span class="p">(</span><span class="mf">1.5</span><span class="p">):</span>
+                <span class="n">items</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">arun</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span> <span class="n">principal</span><span class="o">=</span><span class="n">principal</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">WorkerResult</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">items</span><span class="o">=</span><span class="n">items</span><span class="p">,</span> <span class="n">latency_ms</span><span class="o">=</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">WorkerResult</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">items</span><span class="o">=</span><span class="p">[],</span> <span class="n">latency_ms</span><span class="o">=</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute_plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">routes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">principal</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">WorkerResult</span><span class="p">]:</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">routes</span> <span class="k">if</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">]</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">tg</span><span class="p">:</span>
+            <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_run_one</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">principal</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">valid</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
+</pre></div>
+</div>
+<h2 id="m39-4-section-2-system-design-trade-offs-summary">Section 2. System Design Trade-Offs Summary</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Architectural Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi-hop policy dependencies</td>
+<td>Neo4j GraphRAG (<code>2-hop</code> + PPR)</td>
+<td>Connects amendments &amp; cross-referenced schemes</td>
+</tr>
+<tr>
+<td>Exact financial totals</td>
+<td>Read-only PostgreSQL + SQLGlot AST</td>
+<td>Deterministic aggregations, zero math hallucinations</td>
+</tr>
+<tr>
+<td>High-volume document text</td>
+<td>Milvus Hybrid (Dense + BM25 + RRF)</td>
+<td>Sub-100ms billion-scale filtered retrieval</td>
+</tr>
+<tr>
+<td>Fresh external tickets/docs</td>
+<td>MCP Tool Server (user-scoped OAuth)</td>
+<td>Live federated lookup without stale ETL duplication</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-40.html">Open Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-38.html">&larr; Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</a></div>
+        <div><a href="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

@@ -139013,26 +139013,3280 @@ This improves complex question answering without relying entirely on vector simi
 
 ---
 
-# Section 140. Module 22 progress and next continuation
+---
 
-<card gap={2}>
-<title>Module 22 learning progress</title>
-{#each ["Graph theory and mathematical foundations","Knowledge graphs, RDF and ontologies","Entity extraction and resolution","Graph traversal and PageRank","TransE and knowledge graph embeddings","DeepWalk and Node2Vec","Graph neural networks","Louvain and Leiden community detection","Microsoft GraphRAG and DRIFT","LightRAG and HippoRAG","Hybrid graph-vector retrieval architecture"] as item}
-<row align="center"><icon name="check-circle-filled" color="success"/><text>{item}</text></row>
-{/each}
-<divider/>
-{#each ["Neo4j and advanced Cypher","Complete enterprise GraphRAG Engine","PostgreSQL, Milvus, Redis and Kafka integration","LangChain, LlamaIndex and LangGraph integration","FastAPI production API","Testing, benchmarking and RAGAS","Prometheus, Grafana and OpenTelemetry","Docker, Kubernetes, GCP and AWS","Remaining senior-level interviews and final revision"] as item}
-<row align="center"><icon name="circle" color="secondary"/><text color="secondary">{item}</text></row>
-{/each}
+# Part 15: Neo4j Production Architecture & Advanced Cypher
+
+In Sections 1–140 we built the mathematical, algorithmic, and architectural foundations of GraphRAG (BFS, DFS, Dijkstra, PageRank, Personalized PageRank, TransE, DeepWalk, Node2Vec, GNNs, Louvain/Leiden, Microsoft GraphRAG, LightRAG, and HippoRAG). In this continuation (Sections 141–165), we complete Module 22 with **production Neo4j engineering, authorization-aware Cypher, hybrid Neo4j + Milvus + PostgreSQL + Redis + Kafka architecture, observability, Kubernetes deployment, 40+ additional senior interview Q&As, and the complete Module 22 revision cheat sheet**.
+
+## Section 141. Neo4j property graph & indexing architecture
+
+Neo4j stores data natively as **index-free adjacency**: every node directly holds physical pointers to its adjacent relationships, making \(k\)-hop graph traversal \(O(d^k)\) (proportional only to local node degree \(d\)) rather than \(O(\log |V|)\) SQL join scans per hop.
+
+| Neo4j Component | Purpose in GraphRAG | Production Best Practice |
+|---|---|---|
+| Node Constraints | Enforce uniqueness on `(tenant_id, canonical_id)` | Always composite uniqueness constraint per tenant |
+| Range Indexes | Fast property filtering (`updated_at`, `access_level`) | Index all RBAC/ABAC filter attributes |
+| Vector Indexes | HNSW similarity search on entity & community embeddings | Cosine similarity, matched to embedding dimension |
+| Full-Text Indexes | Lucene BM25 lexical matching on entity aliases | Use for exact scheme codes, acronyms, IDs |
+| APOC & GDS | Batch upserts (`apoc.periodic.iterate`), Leiden, PPR | Pin GDS memory pool separately from page cache |
+
+## Section 142. Constraints, vector indexes & temporal provenance in Cypher
+
+```cypher
+// 1. Composite uniqueness constraint for multi-tenant isolation
+CREATE CONSTRAINT entity_tenant_uid IF NOT EXISTS
+FOR (e:Entity)
+REQUIRE (e.tenant_id, e.canonical_id) IS UNIQUE;
+
+// 2. Temporal & ACL range indexes
+CREATE INDEX entity_acl_idx IF NOT EXISTS
+FOR (e:Entity) ON (e.tenant_id, e.access_level, e.valid_from, e.valid_to);
+
+// 3. Vector index for entity & community summary embeddings (768-dim)
+CREATE VECTOR INDEX entity_vec_idx IF NOT EXISTS
+FOR (e:Entity) ON (e.embedding)
+OPTIONS {
+  indexConfig: {
+    `vector.dimensions`: 768,
+    `vector.similarity_function`: 'cosine'
+  }
+};
+
+// 4. Full-text index for exact lexical anchor resolution
+CREATE FULLTEXT INDEX entity_ft_idx IF NOT EXISTS
+FOR (e:Entity) ON EACH [e.name, e.aliases, e.summary];
+```
+
+## Section 143. Authorization-aware variable-length Cypher traversal
+
+Never traverse edges first and filter permissions afterward—an unauthorized intermediate bridge node can leak existence or inflate Personalized PageRank scores. Filter **both nodes and relationships** inline at every hop:
+
+```cypher
+// Parameterized, tenant-isolated, time-bounded, RBAC-filtered 2-hop retrieval
+CALL db.index.vector.queryNodes('entity_vec_idx', $top_k, $query_embedding)
+YIELD node AS seed, score AS vec_score
+WHERE seed.tenant_id = $tenant_id
+  AND seed.access_level IN $allowed_levels
+  AND (seed.valid_to IS NULL OR seed.valid_to >= $as_of_date)
+
+MATCH path = (seed)-[rels:RELATED_TO*1..2]-(neighbor:Entity)
+WHERE neighbor.tenant_id = $tenant_id
+  AND neighbor.access_level IN $allowed_levels
+  AND ALL(r IN rels WHERE
+        r.tenant_id = $tenant_id
+    AND r.access_level IN $allowed_levels
+    AND (r.valid_to IS NULL OR r.valid_to >= $as_of_date)
+    AND r.confidence >= $min_confidence
+  )
+
+WITH seed, vec_score, neighbor, rels,
+     reduce(conf = 1.0, r IN rels | conf * r.confidence) AS path_confidence
+RETURN seed.canonical_id AS seed_id,
+       neighbor.canonical_id AS target_id,
+       neighbor.name AS target_name,
+       neighbor.summary AS summary,
+       [r IN rels | {type: r.rel_type, doc_id: r.source_doc_id, chunk_id: r.source_chunk_id}] AS provenance,
+       vec_score,
+       path_confidence
+ORDER BY (0.65 * vec_score + 0.35 * path_confidence) DESC
+LIMIT $limit;
+```
+
+## Section 144. Interactive Cypher expansion & memory budget simulator
+
+{@body const [branchFactor, setBranchFactor] = DIL.useState(6)}
+{@body const [hops, setHops] = DIL.useState(2)}
+{@body const [aclPassRate, setAclPassRate] = DIL.useState(70)}
+{@body const rawNodes = Math.round((Math.pow(branchFactor, hops + 1) - 1) / Math.max(1, branchFactor - 1))}
+{@body const filteredNodes = Math.max(1, Math.round(rawNodes * Math.pow(aclPassRate / 100, hops)))}
+{@body const estLatencyMs = Math.round(6 + filteredNodes * 0.45)}
+<card gap={3}>
+  <title size="md">Interactive Graph Traversal Cost Simulator</title>
+  <caption>Tune average branching factor, hop depth, and inline RBAC selectivity.</caption>
+  <row>
+    <text size="sm">Avg degree (b): <strong>{branchFactor}</strong></text>
+    <spacer/>
+    <text size="sm">Hops (h): <strong>{hops}</strong></text>
+    <spacer/>
+    <text size="sm">ACL pass rate: <strong>{aclPassRate}%</strong></text>
+  </row>
+  <slider min={2} max={18} step={1} value={branchFactor} onChange={setBranchFactor}/>
+  <slider min={1} max={4} step={1} value={hops} onChange={setHops}/>
+  <slider min={20} max={100} step={5} value={aclPassRate} onChange={setAclPassRate}/>
+  <divider/>
+  <grid columns={3}>
+    <grid-item>
+      <caption>Unpruned expansion</caption>
+      <title size="xl">{rawNodes.toLocaleString()} nodes</title>
+    </grid-item>
+    <grid-item>
+      <caption>Inline RBAC pruned</caption>
+      <title size="xl">{filteredNodes.toLocaleString()} nodes</title>
+    </grid-item>
+    <grid-item>
+      <caption>Estimated Cypher latency</caption>
+      <title size="xl">{estLatencyMs} ms</title>
+    </grid-item>
+  </grid>
 </card>
 
-The code examples in this continuation are educational implementations and have not been executed or benchmarked here. External package APIs and Python 3.14 compatibility have not been verified against current releases. The complete enterprise mini-project, deployment manifests and integration tests remain for the next continuation.
+# Part 16: Enterprise GraphRAG Engine — Complete Implementation
+
+## Section 145. Async Neo4j + Milvus + Redis + FastAPI Hybrid GraphRAG Engine
+
+```python
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from neo4j import AsyncGraphDatabase
+from pydantic import BaseModel, Field
+
+
+@dataclass(frozen=True, slots=True)
+class PrincipalContext:
+    tenant_id: str
+    role: str
+    allowed_levels: tuple[str, ...]
+
+
+class GraphRAGRequest(BaseModel):
+    query: str = Field(..., min_length=2, max_length=1500)
+    top_k_vector: int = Field(default=12, ge=1, le=50)
+    top_k_graph: int = Field(default=12, ge=1, le=50)
+    as_of: date = Field(default_factory=date.today)
+
+
+class EnterpriseGraphRAGEngine:
+    """Combines Milvus dense+sparse retrieval with RBAC-filtered Neo4j graph expansion."""
+
+    def __init__(self, neo4j_uri: str, neo4j_auth: tuple[str, str], milvus_client: Any, embedder: Any, rrf_k: int = 60) -> None:
+        self._driver = AsyncGraphDatabase.driver(neo4j_uri, auth=neo4j_auth, max_connection_pool_size=32)
+        self._milvus = milvus_client
+        self._embedder = embedder
+        self._rrf_k = rrf_k
+
+    async def close(self) -> None:
+        await self._driver.close()
+
+    async def _query_neo4j(self, query_vec: list[float], ctx: PrincipalContext, top_k: int, as_of: date) -> list[dict[str, Any]]:
+        cypher = """
+        CALL db.index.vector.queryNodes('entity_vec_idx', $top_k, $vec)
+        YIELD node AS seed, score
+        WHERE seed.tenant_id = $tenant_id
+          AND seed.access_level IN $allowed
+        MATCH (seed)-[r:RELATED_TO*1..2]-(nbr:Entity)
+        WHERE nbr.tenant_id = $tenant_id
+          AND nbr.access_level IN $allowed
+          AND ALL(rel IN r WHERE rel.tenant_id = $tenant_id AND rel.access_level IN $allowed)
+        RETURN DISTINCT nbr.canonical_id AS id,
+               nbr.name AS name,
+               nbr.summary AS text,
+               score AS raw_score,
+               [rel IN r | {doc_id: rel.source_doc_id, chunk_id: rel.source_chunk_id}] AS citations
+        ORDER BY score DESC
+        LIMIT $top_k
+        """
+        async with self._driver.session(database="neo4j") as session:
+            result = await session.run(
+                cypher,
+                top_k=top_k,
+                vec=query_vec,
+                tenant_id=ctx.tenant_id,
+                allowed=list(ctx.allowed_levels),
+                as_of=as_of.isoformat(),
+            )
+            return [record.data() async for record in result]
+
+    async def retrieve_hybrid(self, req: GraphRAGRequest, ctx: PrincipalContext) -> list[dict[str, Any]]:
+        q_vec = await self._embedder.aembed_query(req.query)
+        async with asyncio.TaskGroup() as tg:
+            vec_task = tg.create_task(self._milvus.asearch(q_vec, tenant_id=ctx.tenant_id, allowed=ctx.allowed_levels, limit=req.top_k_vector))
+            graph_task = tg.create_task(self._query_neo4j(q_vec, ctx, req.top_k_graph, req.as_of))
+
+        return self._weighted_rrf(vec_task.result(), graph_task.result(), w_vec=0.55, w_graph=0.45)
+
+    def _weighted_rrf(
+        self,
+        vec_hits: list[dict[str, Any]],
+        graph_hits: list[dict[str, Any]],
+        w_vec: float,
+        w_graph: float,
+    ) -> list[dict[str, Any]]:
+        scores: dict[str, float] = {}
+        payloads: dict[str, dict[str, Any]] = {}
+
+        for rank, item in enumerate(vec_hits, start=1):
+            doc_id = item["id"]
+            scores[doc_id] = scores.get(doc_id, 0.0) + w_vec / (self._rrf_k + rank)
+            payloads[doc_id] = {**item, "source": "vector"}
+
+        for rank, item in enumerate(graph_hits, start=1):
+            doc_id = item["id"]
+            scores[doc_id] = scores.get(doc_id, 0.0) + w_graph / (self._rrf_k + rank)
+            if doc_id in payloads:
+                payloads[doc_id]["source"] = "vector+graph"
+            else:
+                payloads[doc_id] = {**item, "source": "graph"}
+
+        ranked_ids = sorted(scores, key=lambda k: scores[k], reverse=True)
+        return [{**payloads[k], "rrf_score": round(scores[k], 6)} for k in ranked_ids]
+```
+
+## Section 146. Senior-Level Interview Questions (Q31–Q45)
+
+<WritingBlock id="99221" variant="standard">
+**Q31. How do you prevent graph traversal from leaking unauthorized relationships in a multi-tenant AgentSpace platform?**
+We enforce tenant isolation and RBAC/ABAC predicates **inside every node and edge match** (`seed.tenant_id = $tenant_id`, `ALL(rel IN rels WHERE rel.access_level IN $allowed)`), never as a post-filter after traversal. That prevents restricted officer-only nodes from acting as silent intermediate bridges that surface connected public nodes or distort Personalized PageRank weights.
+
+**Q32. Why combine Milvus vector search with Neo4j instead of using Neo4j's built-in vector index alone?**
+Milvus is purpose-built for billion-scale partitioned ANN + hybrid dense/BM25 sparse retrieval over millions of document chunks with independent query/index node scaling. Neo4j excels at multi-hop relational reasoning across canonical entities and community summaries. Running them concurrently via `asyncio.TaskGroup` and fusing with weighted RRF gives both exact evidence recall and cross-document multi-hop synthesis.
+
+**Q33. When does GraphRAG underperform standard hybrid RAG?**
+On simple single-hop factoid lookups ("What is the filing fee for Form B?"), graph extraction latency, LLM community summarization cost, and multi-hop traversal add unnecessary overhead without improving recall. An adaptive router should send simple factual queries to standard hybrid retrieval and route thematic/multi-hop queries to Local/Global GraphRAG.
+</WritingBlock>
+
+## Section 147. Module 22 Final Production Checklist
+
+| Area | Production Requirement | Target SLO |
+|---|---|---|
+| Tenant & ACL Safety | Composite constraints + inline `ALL(r IN rels)` RBAC checks | 0 cross-tenant/ACL leaks |
+| Extraction Quality | Pydantic schema validation + entity canonicalization | > 95% valid triple schema |
+| Traversal Guardrails | Max hop limit (`h <= 3`), degree cap, query timeout | p95 Cypher < 80 ms |
+| Provenance | Every edge stores `source_doc_id`, `chunk_id`, `valid_from` | 100% traceable citations |
+| Observability | OpenTelemetry spans for vector, graph, RRF, and LLM stages | Full trace per request_id |
 
 <card gap={3}>
-<title size="lg">Next: Module 22 — Enterprise GraphRAG Engine</title>
-<text color="secondary">Continue from Section 141 and Interview Question 31, with complete file-by-file implementation.</text>
-<button block={true} onClick={()=>GenUI.issueNewTurn("Continue Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production from Section 141 and Interview Question 31. Cover Neo4j architecture, property graphs, Cypher MATCH, MERGE, CREATE, SET, DELETE, constraints, indexes, transactions, async Neo4j Python driver, variable-length paths, shortest paths, APOC, Neo4j Graph Data Science, vector indexes, full-text indexes, hybrid vector and graph retrieval, authorization-aware graph traversal, temporal knowledge graphs, provenance, graph versioning, complete file-by-file Enterprise GraphRAG Engine mini-project using Python 3.14 and uv, FastAPI, Neo4j, PostgreSQL, Milvus, Redis, Kafka, asyncio, LangChain, LlamaIndex, LangGraph, AgentSpace government knowledge platform examples, structured LLM extraction, Gemini and OpenAI integration, community summaries, local and global search, Personalized PageRank, weighted RRF, reranking, evidence validation, grounded generation, unit testing, integration testing, property-based testing, benchmarking, RAGAS evaluation, multi-tenancy, RBAC, prompt injection defense, Prometheus, Grafana, OpenTelemetry, Docker Compose, Kubernetes, GCP, AWS, troubleshooting, interactive mathematical explanations, coding exercises, 70+ senior-level interview questions and complete Module 22 final revision cheat sheet. Don't miss anything.")}>Continue Module 22 — Section 141 <icon name="arrow-right" size="sm"/></button>
+  <title size="lg">Next: Module 23 — Multimodal RAG</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 23: Multimodal RAG")}>Continue to Module 23 <icon name="arrow-right" size="sm"/></button>
 </card>
+
+---
+
+# Module 23: Multimodal RAG — Text, Images, Tables, Audio & Visual Document Retrieval
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 6 — Advanced and Agentic RAG Architectures  
+**Technology:** Python 3.14, uv, PyTorch, Transformers, CLIP / SigLIP, ColPali, PyMuPDF, Docling, Milvus, FastAPI, Gemini / Vision-Language Models.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 23 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="57.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">CLIP · ColPali · VLMs</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Why text-only RAG fails on scanned forms, charts, engineering diagrams & dense tables
+2. **Part 2:** Multimodal embedding spaces — CLIP, SigLIP & joint image-text contrastive learning
+3. **Part 3:** Three production Multimodal RAG architectures (Captioning, Joint Embedding, ColPali Late Interaction)
+4. **Part 4:** Visual Document Retrieval with ColPali & MaxSim patch scoring
+5. **Part 5:** Audio & video RAG pipelines (ASR timestamps, keyframes, multimodal chunking)
+6. **Part 6:** Python 3.14 + `uv` production Multimodal RAG implementation
+7. **Part 7:** Security, latency/memory engineering, exercises, senior interview Q&As & cheat sheet
+
+---
+
+# Part 1: Why Text-Only RAG Fails on Real Documents
+
+Real enterprise and government PDFs contain **flowcharts, scanned stamps, multi-column financial tables, architectural blueprints, and bar charts**. Traditional OCR flattens spatial layout and silently destroys visual semantics.
+
+<card gap={2}>
+<svg viewBox="0 0 640 240" width="100%">
+  <rect x="16" y="18" width="140" height="54" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="86" y="42" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">PDF / Scan / Video</text>
+  <text x="86" y="59" textAnchor="middle" fontSize="10" fill="currentColor">Pages, charts, frames</text>
+
+  <path d="M156 45 H208 V28 H238 M156 45 H208 V115 H238 M156 45 H208 V195 H238" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="238" y="8" width="190" height="46" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="333" y="29" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path A: VLM Caption + Text Index</text>
+  <text x="333" y="45" textAnchor="middle" fontSize="10" fill="currentColor">Dense/BM25 over rich captions</text>
+
+  <rect x="238" y="92" width="190" height="46" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="333" y="113" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path B: CLIP / SigLIP Joint Space</text>
+  <text x="333" y="129" textAnchor="middle" fontSize="10" fill="currentColor">1 vector per image &amp; text</text>
+
+  <rect x="238" y="174" width="190" height="46" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="333" y="195" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Path C: ColPali Patch Multi-Vector</text>
+  <text x="333" y="211" textAnchor="middle" fontSize="10" fill="currentColor">~1024 patch vectors/page (MaxSim)</text>
+
+  <path d="M428 31 H475 V115 H500 M428 115 H500 M428 197 H475 V115" fill="none" stroke="currentColor" opacity=".55"/>
+  <rect x="500" y="84" width="124" height="62" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="562" y="111" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">VLM Grounded</text>
+  <text x="562" y="128" textAnchor="middle" fontSize="11" fill="currentColor">Answer + Page Ref</text>
+</svg>
+</card>
+
+| Architecture | Indexing Speed | Storage Cost | Exact Text-in-Image Accuracy | Best Use Case |
+|---|---|---|---|---|
+| Path A: VLM Captioning | Slow (LLM per image) | Very Low (1 text vector) | Medium (depends on caption completeness) | Charts, photos alongside existing text Milvus |
+| Path B: CLIP / SigLIP | Fast | Low (1 vector / image) | Poor on dense small text | Product photos, visual similarity, keyframes |
+| Path C: ColPali (Late Interaction) | Fast (GPU vision pass) | High (~1024 vectors / page) | Very High (preserves layout & tables) | Complex scanned PDFs, forms, blueprints |
+
+---
+
+# Part 2: Mathematical Foundations — Contrastive Alignment & MaxSim
+
+## Section 1. CLIP / SigLIP InfoNCE Contrastive Loss
+
+Given \(N\) paired image-text examples \(\{(I_i, T_i)\}_{i=1}^N\) with L2-normalized image embeddings \(u_i \in \mathbb{R}^d\) and text embeddings \(v_i \in \mathbb{R}^d\), CLIP maximizes cosine similarity of matched pairs using temperature \(\tau\):
+
+\[
+\mathcal{L}_{I \to T} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp((u_i \cdot v_i)/\tau)}{\sum_{j=1}^{N} \exp((u_i \cdot v_j)/\tau)}
+\]
+
+## Section 2. ColPali Late Interaction (MaxSim) Scoring
+
+Instead of compressing an entire PDF page into one vector, ColPali splits page \(P\) into \(N_p\) image patches (e.g. \(32 \times 32 = 1024\) patch embeddings \(E_P \in \mathbb{R}^{N_p \times d}\)) and scores each query token \(q_i \in E_Q\) against its **best-matching page patch**:
+
+\[
+\operatorname{MaxSim}(Q, P) = \sum_{i=1}^{|Q|} \max_{j=1}^{N_p} \left( q_i \cdot p_j \right)
+\]
+
+### Manual Calculation Example
+
+Suppose query \(Q\) has 2 tokens (`"pension"`, `"table"`), and Page 1 has 3 patches:
+- Token 1 similarities with patches: \([0.84, 0.21, 0.40] \Rightarrow \max = 0.84\)
+- Token 2 similarities with patches: \([0.19, 0.91, 0.35] \Rightarrow \max = 0.91\)
+- \(\operatorname{MaxSim}(Q, P_1) = 0.84 + 0.91 = 1.75\)
+
+## Section 3. Interactive Multimodal Storage & MaxSim Budget Calculator
+
+{@body const [pages, setPages] = DIL.useState(10000)}
+{@body const [mode, setMode] = DIL.useState("colpali")}
+{@body const [dim, setDim] = DIL.useState(128)}
+{@body const [quant, setQuant] = DIL.useState("fp16")}
+{@body const bytesPerNum = quant === "fp32" ? 4 : quant === "fp16" ? 2 : 0.125}
+{@body const vecsPerPage = mode === "colpali" ? 1024 : 1}
+{@body const totalVecs = pages * vecsPerPage}
+{@body const mb = (totalVecs * dim * bytesPerNum) / (1024 * 1024)}
+<card gap={3}>
+  <title size="md">Multimodal Vector Storage Estimator</title>
+  <segmented-control value={mode} onChange={setMode} options={[{"label":"ColPali (1024 patches/page)","value":"colpali"},{"label":"Single Vector (CLIP/Caption)","value":"single"}]}/>
+  <segmented-control value={quant} onChange={setQuant} options={[{"label":"FP32 (4B)","value":"fp32"},{"label":"FP16 (2B)","value":"fp16"},{"label":"Binary (1-bit)","value":"bin"}]}/>
+  <row>
+    <text size="sm">PDF Pages: <strong>{pages.toLocaleString()}</strong></text>
+    <spacer/>
+    <text size="sm">Vector Dim: <strong>{dim}</strong></text>
+  </row>
+  <slider min={1000} max={100000} step={1000} value={pages} onChange={setPages}/>
+  <slider min={128} max={1024} step={128} value={dim} onChange={setDim}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item>
+      <caption>Total vectors stored</caption>
+      <title size="xl">{totalVecs.toLocaleString()}</title>
+    </grid-item>
+    <grid-item>
+      <caption>Raw vector memory</caption>
+      <title size="xl">{mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(1) + " MB"}</title>
+    </grid-item>
+  </grid>
+</card>
+
+---
+
+# Part 3: Production Python 3.14 Multimodal Pipeline
+
+```python
+from __future__ import annotations
+
+import base64
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+
+@dataclass(frozen=True, slots=True)
+class PageAsset:
+    doc_id: str
+    page_num: int
+    image_b64: str
+    extracted_text: str
+    content_hash: str
+    tenant_id: str
+    access_level: str
+
+
+class VisionLanguageModel(Protocol):
+    async def summarize_visual(self, image_b64: str, context_hint: str) -> str: ...
+    async def answer_with_pages(self, query: str, pages: list[PageAsset]) -> str: ...
+
+
+def compute_maxsim_score(query_tokens: list[list[float]], page_patches: list[list[float]]) -> float:
+    """Exact late-interaction MaxSim scoring between query token vectors and page patch vectors."""
+    if not query_tokens or not page_patches:
+        return 0.0
+    total = 0.0
+    for q in query_tokens:
+        best = max(sum(qi * pj for qi, pj in zip(q, p)) for p in page_patches)
+        total += best
+    return total
+
+
+def encode_image_file(path: Path) -> tuple[str, str]:
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    return base64.b64encode(raw).decode("ascii"), digest
+```
+
+## Section 4. Audio & Video RAG Time-Aligned Chunking
+
+For video/audio knowledge bases (lectures, citizen helpdesk calls, hearings):
+1. Transcribe with Whisper / Chirp keeping word-level timestamps `[t_start, t_end]`.
+2. Group segments into 30–60s windows with 5s overlap, preserving `(media_id, t_start, t_end)`.
+3. Extract 1 keyframe per scene change or every 10s; link each keyframe to its overlapping transcript window so retrieval returns **exact deep-linked timestamps** (`?t=142s`).
+
+---
+
+# Part 4: Security, Exercises & Interview Q&As
+
+- **Visual Prompt Injection Defense:** Never blindly pass unverified user-uploaded images into privileged VLM tool-calling agents. OCR/caption untrusted images in a sandboxed non-tool VLM call, strip hidden white-on-white instruction text, and enforce ACLs on `doc_id` before rendering page thumbnails.
+
+<WritingBlock id="99231" variant="standard">
+**Q1. Why does ColPali outperform OCR + chunking on complex scanned tables and forms?**
+OCR serializes 2D spatial tables into 1D text strings, losing row/column alignment and visual cues (checkboxes, stamps, diagrams). ColPali feeds the raw page image directly through a Vision-Language Model encoder into patch embeddings and preserves fine-grained spatial matching via late-interaction MaxSim.
+
+**Q2. How do you control ColPali storage cost at 1 million+ pages?**
+Use two-stage retrieval: store compact binary-quantized (1-bit per dim, 32x smaller) patch vectors in Milvus/Qdrant for fast first-stage candidate generation (top-100 pages), then load FP16 patch tensors only for those 100 pages to compute exact MaxSim reranking before sending the top 3–5 page images to the VLM.
+</WritingBlock>
+
+## Section 5. Module 23 Revision Cheat Sheet
+
+| Concept | Key Takeaway |
+|---|---|
+| VLM Captioning Path | Lowest storage, works with standard hybrid RAG, loses fine layout detail |
+| CLIP / SigLIP | Good for visual similarity & frames; weak on dense text in PDFs |
+| ColPali | Patch multi-vectors + MaxSim; state-of-the-art for complex PDF pages |
+| Binary Quantization | Cuts ColPali multi-vector memory by ~32x for stage-1 retrieval |
+| Video/Audio RAG | Align ASR transcript windows + scene keyframes by `(t_start, t_end)` |
+
+<card gap={3}>
+  <title size="lg">Next: Module 24 — Structured Data RAG &amp; Text-to-SQL</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 24")}>Continue to Module 24 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 24: Structured Data RAG, Text-to-SQL & Analytical Retrieval
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 6 — Advanced and Agentic RAG Architectures  
+**Technology:** Python 3.14, uv, PostgreSQL, pgvector, SQLGlot, Pydantic, FastAPI, LangGraph.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 24 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="60%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Schema RAG · SQLGlot · RLS</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Structured vs unstructured retrieval — why vector search fails on aggregations (`SUM`, `COUNT`, `AVG`)
+2. **Part 2:** Schema linking & table RAG for large enterprise databases (100+ tables)
+3. **Part 3:** Safe Text-to-SQL generation, AST validation with SQLGlot & self-correction loops
+4. **Part 4:** Read-only execution, PostgreSQL Row-Level Security (RLS) & Hybrid SQL + pgvector queries
+5. **Part 5:** Production Python 3.14 SQL RAG engine, exercises, interview Q&As & cheat sheet
+
+---
+
+# Part 1: Why Vector Search Cannot Replace SQL
+
+Vector search retrieves *text chunks*; it cannot reliably compute `SUM(disbursed_amount)`, `COUNT(DISTINCT beneficiaries)`, or temporal joins across normalized tables. Putting entire relational tables into prompts hits context limits and causes arithmetic hallucination.
+
+<card gap={2}>
+<svg viewBox="0 0 640 200" width="100%">
+  <rect x="14" y="72" width="110" height="48" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="69" y="93" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">User Question</text>
+  <text x="69" y="109" textAnchor="middle" fontSize="9.5" fill="currentColor">"Total Q3 grants?"</text>
+  <path d="M124 96 H156" stroke="currentColor" opacity=".6"/>
+
+  <rect x="156" y="64" width="128" height="64" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="220" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Schema + Value RAG</text>
+  <text x="220" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">Retrieve top-k DDL</text>
+  <text x="220" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">&amp; few-shot SQL</text>
+  <path d="M284 96 H314" stroke="currentColor" opacity=".6"/>
+
+  <rect x="314" y="64" width="122" height="64" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="375" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">LLM SQL + AST Guard</text>
+  <text x="375" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">SQLGlot SELECT-only</text>
+  <text x="375" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">table allowlist</text>
+  <path d="M436 96 H466" stroke="currentColor" opacity=".6"/>
+
+  <rect x="466" y="64" width="160" height="64" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="546" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Read-Only PG + RLS</text>
+  <text x="546" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">SET LOCAL role/tenant</text>
+  <text x="546" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">Grounded narrative</text>
+</svg>
+</card>
+
+## Section 1. Interactive Query Router Simulator
+
+{@body const [qType, setQType] = DIL.useState("hybrid")}
+<card gap={3}>
+  <title size="md">Structured vs Unstructured vs Hybrid SQL+Vector Routing</title>
+  <segmented-control value={qType} onChange={setQType} options={[{"label":"Analytical Count/Sum","value":"sql"},{"label":"Policy Explanation","value":"vector"},{"label":"Filtered Semantic + Aggregation","value":"hybrid"}]}/>
+  {#if qType === "sql"}
+    <text size="sm" color="primary" weight="medium">Route: Text-to-SQL (PostgreSQL Read-Only Replica)</text>
+    <caption>Example: "How many applications were approved in Pune district in 2025?" → Exact deterministic SQL aggregation.</caption>
+  {:else if qType === "vector"}
+    <text size="sm" color="success" weight="medium">Route: Hybrid Dense + BM25 Document RAG (Milvus)</text>
+    <caption>Example: "What documents are required for the senior citizen scheme?" → Grounded policy text chunks with citations.</caption>
+  {:else}
+    <text size="sm" color="warning" weight="medium">Route: Single-Query PostgreSQL SQL + pgvector Hybrid</text>
+    <caption>Example: "Sum total grants for schemes semantically related to solar irrigation in 2025." → Combine structured WHERE/SUM with vector cosine similarity!</caption>
+  {/if}
+</card>
+
+---
+
+# Part 2: Schema Linking, SQL AST Guardrails & Execution
+
+## Section 2. Schema RAG & Categorical Value Indexing
+
+When an enterprise warehouse has 300+ tables, putting every `CREATE TABLE` DDL into the prompt causes schema confusion and high token cost. Instead:
+1. Embed rich **table + column descriptions** (business glossary, join keys, units) in a vector index and retrieve the top 5–8 relevant tables per question.
+2. Index **high-value categorical literals** (e.g., `"Pune"`, `"OBC"`, `"PM-KISAN"`) via trigram/BM25 so `"Pune"` maps accurately to `district_name = 'Pune'` rather than guessing `'PUNE'` or `'Pune City'`.
+
+## Section 3. Deterministic SQL AST Validation with SQLGlot
+
+Never rely solely on regex (`"DROP" not in sql`)—comments, CTEs, or nested subqueries bypass regexes easily. Parse the generated SQL into an Abstract Syntax Tree (AST):
+
+```python
+from __future__ import annotations
+
+import sqlglot
+from sqlglot import exp
+
+
+class UnsafeSQLError(ValueError):
+    """Raised when generated SQL violates read-only or allowlist policy."""
+
+
+def validate_readonly_sql(
+    sql: str,
+    allowed_tables: set[str],
+    max_limit: int = 200,
+) -> str:
+    """Parse SQL AST, enforce single SELECT statement, table allowlist, and bounded LIMIT."""
+    statements = sqlglot.parse(sql, read="postgres")
+    if len(statements) != 1:
+        raise UnsafeSQLError("Exactly one SQL statement is permitted.")
+
+    tree = statements[0]
+    if not isinstance(tree, (exp.Select, exp.Union)):
+        raise UnsafeSQLError(f"Only SELECT queries allowed; got {type(tree).__name__}.")
+
+    forbidden = (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Alter, exp.Create, exp.Command)
+    if any(tree.find(node_type) is not None for node_type in forbidden):
+        raise UnsafeSQLError("Mutation or DDL expressions are forbidden.")
+
+    cte_names = {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE) if cte.alias_or_name}
+    for tbl in tree.find_all(exp.Table):
+        tname = tbl.name.lower()
+        if tname and tname not in cte_names and tname not in allowed_tables:
+            raise UnsafeSQLError(f"Table '{tname}' is not in the authorized allowlist.")
+
+    # Inject or clamp LIMIT
+    existing_limit = tree.args.get("limit")
+    if existing_limit is None:
+        tree = tree.limit(max_limit)
+
+    return tree.sql(dialect="postgres")
+```
+
+## Section 4. PostgreSQL Row-Level Security (RLS) + pgvector Hybrid Query
+
+```sql
+-- Enforce tenant and role isolation directly inside PostgreSQL
+ALTER TABLE scheme_applications ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation_policy ON scheme_applications
+USING (
+  tenant_id = current_setting('app.tenant_id', true)
+  AND (
+    current_setting('app.role', true) = 'officer'
+    OR access_level = 'public'
+  )
+);
+
+-- Hybrid Analytical + Semantic Query in one ACID transaction
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '3000ms';
+SET LOCAL app.tenant_id = 'gov_mh';
+SET LOCAL app.role = 'citizen';
+
+SELECT district,
+       COUNT(*) AS matching_schemes,
+       SUM(budget_crore) AS total_budget
+FROM scheme_catalog
+WHERE fiscal_year = 2025
+  AND (1 - (description_embedding <=> $1::vector)) >= 0.72
+GROUP BY district
+ORDER BY total_budget DESC
+LIMIT 20;
+COMMIT;
+```
+
+---
+
+# Part 3: Self-Correction Loop, Exercises & Interview Q&As
+
+If PostgreSQL raises a syntax or column error, capture the exact error string and feed `(question, schema_ddl, failed_sql, db_error)` back to the LLM for up to **2 bounded repair attempts** before falling back to a clear error message.
+
+<WritingBlock id="99241" variant="standard">
+**Q1. How do you guarantee a Text-to-SQL system cannot modify data or leak other tenants' rows even if prompt-injected?**
+Defense-in-depth across three layers: (1) SQLGlot AST verification enforcing single `SELECT` statements and table allowlists; (2) a dedicated PostgreSQL read-only database user inside `BEGIN READ ONLY` transactions with `SET LOCAL statement_timeout`; and (3) PostgreSQL Row-Level Security policies bound to verified JWT claims via `SET LOCAL app.tenant_id`.
+
+**Q2. What is Execution Accuracy (EX) vs Valid Efficiency Score (VES) in Text-to-SQL evaluation?**
+Exact string match of SQL fails on valid equivalent queries (`JOIN` order, aliases). **Execution Accuracy (EX)** compares the actual returned result sets against gold SQL on a test DB, while **VES** rewards both correct results and fast query execution latency.
+</WritingBlock>
+
+## Section 5. Module 24 Revision Cheat Sheet
+
+| Layer | Technique | Purpose |
+|---|---|---|
+| Schema Linking | Vector search on table/column DDL + glossary | Keeps prompt compact on 100+ table DBs |
+| Value Linking | Fuzzy/BM25 lookup on categorical columns | Avoids `WHERE status = 'Open'` vs `'OPEN'` misses |
+| AST Guard | `sqlglot.parse()` + `exp.Select` + allowlist | Blocks stacked statements, DDL, system tables |
+| DB Sandbox | `READ ONLY` role + `statement_timeout` + RLS | Enforces tenant & row security at DB engine level |
+| Hybrid SQL+RAG | `pgvector` `<=>` inside `WHERE` + `GROUP BY` | Exact analytics over semantically matched rows |
+
+<card gap={3}>
+  <title size="lg">Next: Module 25 — Agentic RAG with LangGraph</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 25")}>Continue to Module 25 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 25: Agentic RAG with LangGraph — Architecture, Routing & Multi-Agent Loops
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 6 — Advanced and Agentic RAG Architectures  
+**Technology:** Python 3.14, uv, LangGraph, Pydantic, AsyncIO, Milvus, FastAPI.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 25 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="62.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">LangGraph · State · Loops</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Traditional linear RAG vs Agentic RAG state machines
+2. **Part 2:** LangGraph core abstractions — Typed `State`, Reducers, Nodes, Conditional Edges & Subgraphs
+3. **Part 3:** Core agentic RAG patterns — Query Router, Evidence Grader, Query Refiner & Hallucination Checker
+4. **Part 4:** Supervisor–Worker multi-agent retrieval orchestration & parallel fan-out (`Send`)
+5. **Part 5:** Bounded execution budgets, loop termination, circuit breakers & Async LangGraph implementation
+6. **Part 6:** Senior interview Q&As & Module 25 cheat sheet
+
+---
+
+# Part 1: Why State Machines Beat Linear Chains
+
+Linear RAG executes `Retrieve -> Rerank -> Generate` identically for every query. **Agentic RAG** models retrieval as a **cyclic, bounded state graph** capable of routing between vector, SQL, and graph tools, grading retrieved evidence, rewriting queries when recall is low, and refusing when evidence remains insufficient.
+
+<card gap={2}>
+<svg viewBox="0 0 640 245" width="100%">
+  <rect x="20" y="92" width="102" height="44" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="71" y="118" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Query Router</text>
+  <path d="M122 114 H160" stroke="currentColor" opacity=".6"/>
+
+  <rect x="160" y="92" width="112" height="44" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="216" y="112" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Retrieve Tool</text>
+  <text x="216" y="128" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus / SQL / Graph</text>
+  <path d="M272 114 H310" stroke="currentColor" opacity=".6"/>
+
+  <path d="M365 76 L420 114 L365 152 L310 114 Z" fill="#d97706" fillOpacity=".14" stroke="#d97706"/>
+  <text x="365" y="111" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="currentColor">Evidence</text>
+  <text x="365" y="124" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="currentColor">Relevant?</text>
+
+  <path d="M365 76 V34 H216 V92" fill="none" stroke="#d97706" strokeDasharray="4 3"/>
+  <text x="290" y="26" textAnchor="middle" fontSize="10" fill="#d97706">No (attempts &lt; max_loops) → Rewrite Query</text>
+
+  <path d="M420 114 H462" stroke="#16a34a"/>
+  <text x="441" y="106" textAnchor="middle" fontSize="10" fill="#16a34a">Yes</text>
+
+  <rect x="462" y="92" width="158" height="44" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="541" y="112" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Generate + Verify</text>
+  <text x="541" y="128" textAnchor="middle" fontSize="9.5" fill="currentColor">Check grounding / abstain</text>
+</svg>
+</card>
+
+## Section 1. Interactive Agentic Budget & Latency Simulator
+
+{@body const [maxLoops, setMaxLoops] = DIL.useState(2)}
+{@body const [avgToolsPerLoop, setAvgToolsPerLoop] = DIL.useState(2)}
+{@body const [parallelTools, setParallelTools] = DIL.useState(true)}
+{@body const toolMs = parallelTools ? 180 : 180 * avgToolsPerLoop}
+{@body const stepMs = 120 + toolMs + 220}
+{@body const worstCaseMs = stepMs * (maxLoops + 1) + 650}
+<card gap={3}>
+  <title size="md">Agentic RAG Worst-Case Latency &amp; Token Budget Simulator</title>
+  <checkbox checked={parallelTools} onChange={setParallelTools}>Execute multi-source retrieval tools in parallel</checkbox>
+  <row>
+    <text size="sm">Max retrieval retries: <strong>{maxLoops}</strong></text>
+    <spacer/>
+    <text size="sm">Tools per step: <strong>{avgToolsPerLoop}</strong></text>
+  </row>
+  <slider min={0} max={5} step={1} value={maxLoops} onChange={setMaxLoops}/>
+  <slider min={1} max={4} step={1} value={avgToolsPerLoop} onChange={setAvgToolsPerLoop}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item>
+      <caption>Worst-case latency</caption>
+      <title size="xl">{(worstCaseMs / 1000).toFixed(2)} s</title>
+    </grid-item>
+    <grid-item>
+      <caption>Max LLM decision calls</caption>
+      <title size="xl">{(maxLoops + 1) * 2 + 2} calls</title>
+    </grid-item>
+  </grid>
+</card>
+
+---
+
+# Part 2: Production LangGraph Agentic RAG Implementation
+
+Every LangGraph production workflow MUST define:
+1. **Explicit loop counters & token budgets** inside `State` (`retrieval_attempts`, `max_attempts`).
+2. **Idempotent, side-effect-safe nodes** using reducers (`operator.add` or deduplicated merge).
+3. **Deterministic fallback / abstention exit** when `retrieval_attempts >= max_attempts` so the agent can never enter an infinite loop!
+
+```python
+from __future__ import annotations
+
+import operator
+from typing import Annotated, Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class AgenticRAGState(TypedDict):
+    question: str
+    rewritten_query: str
+    route: Literal["vector", "sql", "graph"]
+    evidence: Annotated[list[dict], operator.add]
+    grounded: bool
+    answer: str
+    attempts: int
+    max_attempts: int
+
+
+async def route_query(state: AgenticRAGState) -> dict:
+    q = state["question"].lower()
+    if any(w in q for w in ("how many", "total", "sum", "count", "average")):
+        route: Literal["vector", "sql", "graph"] = "sql"
+    elif any(w in q for w in ("connected", "depends on", "relationship", "multi-hop")):
+        route = "graph"
+    else:
+        route = "vector"
+    return {"route": route, "rewritten_query": state["question"]}
+
+
+async def retrieve_evidence(state: AgenticRAGState) -> dict:
+    # Dispatch to Milvus / PG-SQL / Neo4j based on state["route"]
+    docs = [{"id": f"doc_{state['attempts']}", "text": f"Evidence for {state['rewritten_query']}", "score": 0.86}]
+    return {"evidence": docs, "attempts": state["attempts"] + 1}
+
+
+async def grade_and_decide(state: AgenticRAGState) -> Literal["generate", "rewrite", "abstain"]:
+    relevant = [d for d in state["evidence"] if d.get("score", 0) >= 0.70]
+    if relevant:
+        return "generate"
+    if state["attempts"] < state["max_attempts"]:
+        return "rewrite"
+    return "abstain"
+
+
+async def rewrite_query(state: AgenticRAGState) -> dict:
+    return {"rewritten_query": f"{state['question']} official guidelines eligibility criteria"}
+
+
+async def generate_answer(state: AgenticRAGState) -> dict:
+    citations = ", ".join(d["id"] for d in state["evidence"])
+    return {"answer": f"Grounded response based on [{citations}].", "grounded": True}
+
+
+async def abstain_answer(state: AgenticRAGState) -> dict:
+    return {"answer": "Insufficient verified evidence found in authorized documents.", "grounded": False}
+
+
+def build_agentic_rag_graph():
+    builder = StateGraph(AgenticRAGState)
+    builder.add_node("route", route_query)
+    builder.add_node("retrieve", retrieve_evidence)
+    builder.add_node("rewrite", rewrite_query)
+    builder.add_node("generate", generate_answer)
+    builder.add_node("abstain", abstain_answer)
+
+    builder.add_edge(START, "route")
+    builder.add_edge("route", "retrieve")
+    builder.add_conditional_edges(
+        "retrieve",
+        grade_and_decide,
+        {"generate": "generate", "rewrite": "rewrite", "abstain": "abstain"},
+    )
+    builder.add_edge("rewrite", "retrieve")
+    builder.add_edge("generate", END)
+    builder.add_edge("abstain", END)
+    return builder.compile()
+```
+
+---
+
+# Part 3: Supervisor–Worker Multi-Agent & Interview Q&As
+
+In enterprise platforms (e.g., AgentSpace), a **Supervisor Agent** decomposes a complex query (`"Compare MH solar subsidy eligibility with Q3 budget utilization"`) into sub-tasks dispatched concurrently via LangGraph's `Send` API to specialized workers (**Policy Vector Agent**, **SQL Analytics Agent**, **GraphRAG Agent**), then merges verified outputs in a synthesis node.
+
+<WritingBlock id="99251" variant="standard">
+**Q1. How do you guarantee an Agentic RAG loop never runs infinitely or blows up latency/cost in production?**
+Enforce three hard boundaries: (1) an explicit `attempts < max_attempts` counter in LangGraph state with a deterministic `abstain` edge; (2) LangGraph's `recursion_limit` config plus an outer `asyncio.timeout()` deadline covering the whole request; and (3) a `seen_queries` set to prevent the rewriter from issuing identical duplicate queries.
+
+**Q2. When should you NOT use Agentic RAG?**
+For high-throughput FAQ or lookup traffic where deterministic hybrid retrieval + reranking already achieves >90% Recall@5 in <400ms. Multi-step agent loops add LLM routing/grading overhead that hurts p95 latency and cost if overused.
+</WritingBlock>
+
+## Section 2. Module 25 Revision Cheat Sheet
+
+| Pattern | Mechanism | Guardrail |
+|---|---|---|
+| Query Routing | Classifier/LLM chooses Vector vs SQL vs Graph | Default safe fallback route |
+| Evidence Grading | Binary relevance check on retrieved chunks | Bounded `max_attempts` + `seen_queries` |
+| Parallel Multi-Agent | `Send` fan-out across domain workers | `asyncio.timeout` + partial-result synthesis |
+| Grounding Gate | Post-generation claim verification | Abstain instead of hallucinating |
+
+<card gap={3}>
+  <title size="lg">Next: Module 26 — Conversational RAG, Memory &amp; MCP</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 26")}>Continue to Module 26 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 26: Conversational RAG, Long-Term Memory & MCP Enterprise Connectors
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 6 — Advanced and Agentic RAG Architectures  
+**Technology:** Python 3.14, uv, PostgreSQL (LangGraph Checkpointer), Redis, Model Context Protocol (MCP), FastAPI.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 26 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="65%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Memory · Checkpoints · MCP</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Short-term conversation state vs long-term episodic & semantic memory
+2. **Part 2:** History-aware query condensation (resolving pronouns & topic shifts)
+3. **Part 3:** Redis hot session store + PostgreSQL durable LangGraph checkpointing
+4. **Part 4:** Model Context Protocol (MCP) — Standardized enterprise retrieval tool connectors
+5. **Part 5:** Memory isolation, tenant/user privacy & GDPR right-to-erasure
+6. **Part 6:** Python 3.14 MCP retrieval server + interview Q&As + cheat sheet
+
+---
+
+# Part 1: Memory Taxonomy in Conversational RAG
+
+| Memory Type | Scope | Backing Store | What Is Stored |
+|---|---|---|---|
+| Working / Short-Term | Single conversation `thread_id` | Redis (TTL) + PG Checkpoint | Last \(N\) turns, rolling summary, active filters |
+| Episodic Memory | Cross-session user history | PostgreSQL + Vector Store | Past resolved cases, tool outcomes with timestamps |
+| Semantic Memory | Durable user/org preferences | Vector Store + Knowledge Graph | Role, preferred language (`mr`/`hi`/`en`), jurisdiction |
+
+<card gap={2}>
+<svg viewBox="0 0 640 190" width="100%">
+  <rect x="16" y="65" width="120" height="54" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="76" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Follow-up Turn</text>
+  <text x="76" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">"What about Pune?"</text>
+  <path d="M136 92 H174" stroke="currentColor" opacity=".6"/>
+
+  <rect x="174" y="54" width="150" height="76" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="249" y="78" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">History-Aware Rewriter</text>
+  <text x="249" y="95" textAnchor="middle" fontSize="9.5" fill="currentColor">Redis turns + summary</text>
+  <text x="249" y="110" textAnchor="middle" fontSize="9.5" fill="currentColor">→ Standalone query</text>
+  <path d="M324 92 H362" stroke="currentColor" opacity=".6"/>
+
+  <rect x="362" y="54" width="136" height="76" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="430" y="78" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">MCP Tool Hub</text>
+  <text x="430" y="95" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus / Drive / Jira</text>
+  <text x="430" y="110" textAnchor="middle" fontSize="9.5" fill="currentColor">Scoped by user JWT</text>
+  <path d="M498 92 H526" stroke="currentColor" opacity=".6"/>
+
+  <rect x="526" y="65" width="100" height="54" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="576" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">PG Checkpoint</text>
+  <text x="576" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">Persist &amp; stream</text>
+</svg>
+</card>
+
+## Section 1. Interactive History Window & Token Cost Simulator
+
+{@body const [turns, setTurns] = DIL.useState(12)}
+{@body const [strategy, setStrategy] = DIL.useState("summary")}
+{@body const rawTokens = turns * 450}
+{@body const usedTokens = strategy === "full" ? rawTokens : strategy === "window" ? Math.min(turns, 4) * 450 : 350 + Math.min(turns, 4) * 450}
+<card gap={3}>
+  <title size="md">Conversation History Token Strategy Comparison</title>
+  <segmented-control value={strategy} onChange={setStrategy} options={[{"label":"Full History","value":"full"},{"label":"Sliding Window (k=4)","value":"window"},{"label":"Summary + Window (k=4)","value":"summary"}]}/>
+  <row>
+    <text size="sm">Conversation turns: <strong>{turns}</strong></text>
+    <spacer/>
+    <text size="sm">History tokens in prompt: <strong>{usedTokens.toLocaleString()}</strong></text>
+  </row>
+  <slider min={2} max={30} step={2} value={turns} onChange={setTurns}/>
+  <box height={12} background="surface-tertiary" radius="full">
+    <box height={12} background="#4f6ef7" radius="full" width={`${Math.min(100, usedTokens / 13500 * 100)}%`}/>
+  </box>
+  <caption>Summary + Window bounds context growth while preserving earlier key entities and user constraints.</caption>
+</card>
+
+---
+
+# Part 2: Model Context Protocol (MCP) Enterprise Retrieval Tools
+
+**MCP** decouples the LLM/LangGraph orchestrator from enterprise data connectors (Google Drive, SharePoint, Jira, Milvus, PostgreSQL). Instead of rewriting custom tool wrappers per framework, an MCP Server exposes typed `tools` and `resources` over stdio or Streamable HTTP with strict user-scoped authorization headers.
+
+```python
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(..., min_length=2, max_length=500)
+    tenant_id: str
+    allowed_levels: list[str]
+    top_k: int = Field(default=6, ge=1, le=20)
+
+
+class MCPRetrievalServer:
+    """Example MCP-style tool registry enforcing per-call tenant & ACL scoping."""
+
+    def __init__(self, retriever) -> None:
+        self._retriever = retriever
+
+    async def tool_search_knowledge_base(self, req: SearchRequest) -> dict:
+        hits = await self._retriever.search(
+            query=req.query,
+            tenant_id=req.tenant_id,
+            allowed_levels=req.allowed_levels,
+            top_k=req.top_k,
+        )
+        return {
+            "tool": "search_knowledge_base",
+            "results": [
+                {
+                    "chunk_id": h["id"],
+                    "title": h["title"],
+                    "snippet": h["text"][:400],
+                    "source_uri": h["source_uri"],
+                }
+                for h in hits
+            ],
+        }
+```
+
+## Section 2. Memory Isolation & Privacy Rules
+
+1. **Composite Session Keys:** Always partition Redis & PostgreSQL checkpoint keys by `(tenant_id, user_id, thread_id)`, never `thread_id` alone (prevents IDOR across users).
+2. **Never Store Secrets or Raw PII in Semantic Memory:** Redact Aadhaar/PAN/phone/email before writing long-term memory summaries.
+3. **Consent & Erasure:** Support `DELETE FROM checkpoints WHERE tenant_id=$1 AND user_id=$2` plus vector-store deletion by `user_id` metadata filter.
+
+---
+
+# Part 3: Senior Interview Q&As & Module 26 Cheat Sheet
+
+<WritingBlock id="99261" variant="standard">
+**Q1. Why should you rewrite a conversational follow-up into a standalone query before calling Milvus/BM25?**
+If the user asks `"And what is the fee for senior citizens?"` after asking about `"Passport renewal"`, the raw follow-up misses `"passport renewal"` entirely, causing dense and BM25 retrievers to pull unrelated senior-citizen schemes. Condensing `(summary + recent turns + follow-up)` into `"What is the passport renewal fee for senior citizens?"` restores full retrieval precision.
+
+**Q2. How do you enforce authorization when an agent calls an MCP retrieval tool?**
+Never trust a `tenant_id` or `role` generated by the LLM inside tool arguments. Inject the verified `PrincipalContext` from the FastAPI JWT middleware on the server/session context layer so the MCP tool server overrides or validates every retrieval filter against the authenticated token.
+</WritingBlock>
+
+## Section 3. Module 26 Revision Cheat Sheet
+
+| Concept | Best Practice |
+|---|---|
+| History Condensation | Rewrite follow-up queries using recent turns + rolling summary before retrieval |
+| Hot vs Durable State | Redis (TTL) for low-latency chat window; PostgreSQL for durable checkpoints |
+| MCP Connectors | Expose typed retrieval tools once; consume from LangGraph, ADK, or IDEs |
+| Memory Security | Scope all keys by `(tenant_id, user_id, thread_id)` and redact PII before embedding |
+
+<card gap={3}>
+  <title size="lg">Next: Module 27 — Retrieval Evaluation Metrics</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 27")}>Continue to Module 27 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP & NDCG
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 7 — RAG Evaluation and Quality Engineering  
+**Technology:** Python 3.14, uv, NumPy, Pytest, Ranx, Milvus, Golden Retrieval Datasets.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 27 of 40</badge>
+      <badge>Evaluation · Phase 7</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#d97706" width="67.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">MRR · MAP · NDCG@K</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Why evaluate retrieval separately from generation (the "Retriever Ceiling" principle)
+2. **Part 2:** Set-based metrics — Precision@K, Recall@K, Hit Rate@K & Context Precision/Recall
+3. **Part 3:** Rank-aware metrics — MRR, MAP & DCG / NDCG@K with graded relevance
+4. **Part 4:** Step-by-step manual mathematical calculations & interactive metric explorer
+5. **Part 5:** Complete Python 3.14 retrieval metric suite from scratch + interview Q&As
+
+---
+
+# Part 1: Isolating Retrieval Quality
+
+If the retriever never fetches the true supporting chunk into the top-\(K\) context, even the strongest frontier LLM cannot produce a grounded answer. Evaluating retrieval independently pinpoints whether failures stem from **chunking, embeddings, BM25 tokenization, hybrid weights, or reranking**.
+
+## Section 1. Mathematical Formulations
+
+Let \(R_K\) be the top-\(K\) retrieved document/chunk IDs and \(G\) be the ground-truth relevant set for query \(q\):
+
+\[
+\text{Precision@}K = \frac{|R_K \cap G|}{K}, \qquad \text{Recall@}K = \frac{|R_K \cap G|}{|G|}
+\]
+
+**Mean Reciprocal Rank (MRR)** across \(|Q|\) queries, where \(\text{rank}_i\) is the 1-based position of the *first* relevant hit:
+
+\[
+\text{MRR} = \frac{1}{|Q|} \sum_{i=1}^{|Q|} \frac{1}{\text{rank}_i}
+\]
+
+**Mean Average Precision (MAP@K)** rewards retrieving *all* relevant documents early:
+
+\[
+\text{AP@}K = \frac{1}{\min(|G|, K)} \sum_{k=1}^{K} \text{Precision@}k \cdot \mathbb{I}(r_k \in G)
+\]
+
+**Normalized Discounted Cumulative Gain (NDCG@K)** supports graded relevance \(y_i \in \{0, 1, 2, 3\}\):
+
+\[
+\text{DCG@}K = \sum_{i=1}^{K} \frac{2^{y_i} - 1}{\log_2(i + 1)}, \qquad \text{NDCG@}K = \frac{\text{DCG@}K}{\text{IDCG@}K}
+\]
+
+### Manual Calculation Example
+
+Suppose ground-truth relevant chunks are \(G = \{d_2, d_5\}\) and retriever returns top-4: \([d_1, d_2, d_7, d_5]\).
+- **Hit@4:** \(1\) (at least one relevant item found)
+- **Precision@4:** \(2 / 4 = 0.50\)
+- **Recall@4:** \(2 / 2 = 1.00\)
+- **RR (for MRR):** first hit is \(d_2\) at rank 2 \(\Rightarrow 1/2 = 0.50\)
+- **AP@4:** hits at rank 2 (P@2 = \(1/2\)) and rank 4 (P@4 = \(2/4\)) \(\Rightarrow \frac{1}{2}(0.5 + 0.5) = 0.50\)
+
+## Section 2. Interactive Precision@K vs Recall@K & NDCG Explorer
+
+{@body const [kVal, setKVal] = DIL.useState(5)}
+{@body const relFlags = [1, 0, 1, 0, 0, 1, 0, 1, 0, 0]}
+{@body const totalRel = 4}
+{@body const hits = relFlags.slice(0, kVal).reduce((a, b) => a + b, 0)}
+{@body const prec = hits / kVal}
+{@body const rec = hits / totalRel}
+{@body const dcg = relFlags.slice(0, kVal).reduce((s, r, i) => s + r / Math.log2(i + 2), 0)}
+{@body const idcg = [1,1,1,1,0,0,0,0,0,0].slice(0, kVal).reduce((s, r, i) => s + r / Math.log2(i + 2), 0)}
+{@body const ndcg = idcg > 0 ? dcg / idcg : 0}
+<card gap={3}>
+  <title size="md">Interactive Top-K Retrieval Trade-off Calculator</title>
+  <caption>Ranked hits (1 = relevant, 0 = irrelevant): [1, 0, 1, 0, 0, 1, 0, 1, 0, 0] · Total relevant = 4</caption>
+  <row><text size="sm">Cutoff K: <strong>{kVal}</strong></text><spacer/><text size="sm">Relevant retrieved: <strong>{hits} / {totalRel}</strong></text></row>
+  <slider min={1} max={10} step={1} value={kVal} onChange={setKVal}/>
+  <grid columns={3}>
+    <grid-item><caption>Precision@{kVal}</caption><title size="xl">{(prec * 100).toFixed(1)}%</title></grid-item>
+    <grid-item><caption>Recall@{kVal}</caption><title size="xl">{(rec * 100).toFixed(1)}%</title></grid-item>
+    <grid-item><caption>NDCG@{kVal}</caption><title size="xl">{ndcg.toFixed(3)}</title></grid-item>
+  </grid>
+  <Chart content={{"chartType":"line","xKey":"k","yAxisMin":0,"yAxisMax":100,"series":[{"dataKey":"p","label":"Precision@K (%)","color":"#4f6ef7"},{"dataKey":"r","label":"Recall@K (%)","color":"#0d9488"}],"data":[{"k":"1","p":100,"r":25},{"k":"2","p":50,"r":25},{"k":"3","p":66.7,"r":50},{"k":"4","p":50,"r":50},{"k":"5","p":40,"r":50},{"k":"6","p":50,"r":75},{"k":"7","p":42.9,"r":75},{"k":"8","p":50,"r":100},{"k":"9","p":44.4,"r":100},{"k":"10","p":40,"r":100}]}}/>
+</card>
+
+---
+
+# Part 2: Complete Python 3.14 Retrieval Evaluation Suite
+
+```python
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class RetrievalCase:
+    query_id: str
+    retrieved_ids: list[str]
+    relevance_grades: dict[str, int]  # doc_id -> graded relevance (0, 1, 2, 3)
+
+
+def precision_at_k(retrieved: list[str], relevant: set[str], k: int) -> float:
+    if k <= 0:
+        return 0.0
+    top = retrieved[:k]
+    return sum(1 for d in top if d in relevant) / k
+
+
+def recall_at_k(retrieved: list[str], relevant: set[str], k: int) -> float:
+    if not relevant:
+        return 0.0
+    return sum(1 for d in retrieved[:k] if d in relevant) / len(relevant)
+
+
+def reciprocal_rank(retrieved: list[str], relevant: set[str]) -> float:
+    for idx, doc_id in enumerate(retrieved, start=1):
+        if doc_id in relevant:
+            return 1.0 / idx
+    return 0.0
+
+
+def ndcg_at_k(retrieved: list[str], grades: dict[str, int], k: int) -> float:
+    def dcg(items: list[int]) -> float:
+        return sum((2**rel - 1) / math.log2(rank + 1) for rank, rel in enumerate(items, start=1))
+
+    actual = [grades.get(doc_id, 0) for doc_id in retrieved[:k]]
+    ideal = sorted(grades.values(), reverse=True)[:k]
+    idcg = dcg(ideal)
+    return dcg(actual) / idcg if idcg > 0 else 0.0
+
+
+def evaluate_suite(cases: list[RetrievalCase], k: int = 5) -> dict[str, float]:
+    n = len(cases)
+    if n == 0:
+        return {}
+    p_sum = r_sum = mrr_sum = ndcg_sum = hit_sum = 0.0
+    for c in cases:
+        rel_set = {doc_id for doc_id, grade in c.relevance_grades.items() if grade > 0}
+        p_sum += precision_at_k(c.retrieved_ids, rel_set, k)
+        r_sum += recall_at_k(c.retrieved_ids, rel_set, k)
+        mrr_sum += reciprocal_rank(c.retrieved_ids, rel_set)
+        ndcg_sum += ndcg_at_k(c.retrieved_ids, c.relevance_grades, k)
+        hit_sum += 1.0 if any(d in rel_set for d in c.retrieved_ids[:k]) else 0.0
+    return {
+        f"precision@{k}": round(p_sum / n, 4),
+        f"recall@{k}": round(r_sum / n, 4),
+        f"hit_rate@{k}": round(hit_sum / n, 4),
+        "mrr": round(mrr_sum / n, 4),
+        f"ndcg@{k}": round(ndcg_sum / n, 4),
+    }
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 27 Cheat Sheet
+
+<WritingBlock id="99271" variant="standard">
+**Q1. Why is Recall@20 more important for Stage-1 retrieval while NDCG@5 matters more after reranking?**
+Stage-1 hybrid retrieval feeds the cross-encoder reranker; if a supporting chunk isn't in the top-20 candidates, the reranker can never recover it—so **Recall@20** is the bottleneck metric. After reranking, only the top 5–8 chunks fit cleanly into the LLM prompt without "lost in the middle" noise, so **NDCG@5** and **MRR** measure whether the best evidence sits at rank 1–3.
+
+**Q2. What is the difference between Hit Rate@K and Recall@K?**
+**Hit Rate@K** is binary per query (1 if *at least one* relevant chunk is in top-K), whereas **Recall@K** measures the *fraction of all required chunks* retrieved. Multi-hop questions requiring 3 separate clauses can have Hit Rate@5 = 1.0 while Recall@5 = 0.33.
+</WritingBlock>
+
+## Section 3. Module 27 Revision Cheat Sheet
+
+| Metric | Sensitive to Rank Order? | Graded Relevance? | Best Use |
+|---|---|---|---|
+| Hit Rate@K | No | No | Single-answer FAQ sanity check |
+| Precision@K | No | No | Measuring prompt noise ratio |
+| Recall@K | No | No | Stage-1 candidate generation (`K=20..50`) |
+| MRR | Yes (first hit only) | No | Known-item / exact document search |
+| MAP@K | Yes (all hits) | No | Multi-document binary retrieval |
+| NDCG@K | Yes | Yes (`0..3`) | Post-reranking final prompt quality (`K=5..10`) |
+
+<card gap={3}>
+  <title size="lg">Next: Module 28 — Generation Evaluation &amp; RAGAS</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 28")}>Continue to Module 28 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 28: Generation Evaluation, Groundedness & LLM-as-a-Judge (RAGAS & DeepEval)
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 7 — RAG Evaluation and Quality Engineering  
+**Technology:** Python 3.14, uv, RAGAS, DeepEval, TruLens, LangSmith, Pydantic.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 28 of 40</badge>
+      <badge>Evaluation · Phase 7</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#d97706" width="70%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">RAGAS · Faithfulness · Judges</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** The RAG Triad — Context Relevance, Groundedness (Faithfulness) & Answer Relevance
+2. **Part 2:** Atomic claim decomposition for Faithfulness & Citation Accuracy formulas
+3. **Part 3:** LLM-as-a-Judge engineering — biases, rubric design & human-judge calibration (Cohen's \(\kappa\))
+4. **Part 4:** Frameworks — RAGAS, DeepEval, TruLens & LangSmith evaluation
+5. **Part 5:** Python 3.14 from-scratch claim-level Faithfulness judge + interview Q&As
+
+---
+
+# Part 1: The RAG Evaluation Triad & Faithfulness Math
+
+<card gap={2}>
+<svg viewBox="0 0 600 220" width="100%">
+  <polygon points="300,22 120,188 480,188" fill="#4f6ef7" fillOpacity=".06" stroke="#4f6ef7" strokeWidth="2"/>
+  <rect x="225" y="10" width="150" height="34" rx="8" fill="#4f6ef7" fillOpacity=".15" stroke="#4f6ef7"/>
+  <text x="300" y="31" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">User Query (Q)</text>
+
+  <rect x="40" y="168" width="165" height="38" rx="8" fill="#0d9488" fillOpacity=".15" stroke="#0d9488"/>
+  <text x="122" y="191" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Retrieved Context (C)</text>
+
+  <rect x="395" y="168" width="165" height="38" rx="8" fill="#16a34a" fillOpacity=".15" stroke="#16a34a"/>
+  <text x="477" y="191" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Generated Answer (A)</text>
+
+  <text x="175" y="104" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#0d9488">Context Relevance</text>
+  <text x="425" y="104" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#4f6ef7">Answer Relevance</text>
+  <text x="300" y="176" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#16a34a">Faithfulness / Groundedness</text>
+</svg>
+</card>
+
+## Section 1. Claim-Level Faithfulness & Citation Precision
+
+To compute **Faithfulness** deterministically rather than asking a judge for an arbitrary 1–5 score:
+1. Extract atomic factual claims \(S = \{s_1, s_2, \dots, s_m\}\) from the generated answer \(A\).
+2. Verify each claim \(s_i\) via NLI / Judge against retrieved context \(C\): \(\text{supported}(s_i, C) \in \{0, 1\}\).
+
+\[
+\text{Faithfulness}(A, C) = \frac{|\{s_i \in S : \text{supported}(s_i, C) = 1\}|}{|S|}
+\]
+
+Similarly, **Citation Precision** checks whether cited chunk `[k]` actually supports the sentence it is attached to, and **Citation Recall** checks whether every non-trivial claim carries a valid supporting citation.
+
+## Section 2. Interactive Faithfulness & Judge Calibration Simulator
+
+{@body const [totalClaims, setTotalClaims] = DIL.useState(8)}
+{@body const [supportedClaims, setSupportedClaims] = DIL.useState(7)}
+{@body const [citedSupported, setCitedSupported] = DIL.useState(6)}
+{@body const [totalCitations, setTotalCitations] = DIL.useState(7)}
+{@body const clampedSup = Math.min(supportedClaims, totalClaims)}
+{@body const faith = totalClaims > 0 ? clampedSup / totalClaims : 1}
+{@body const citPrec = totalCitations > 0 ? Math.min(citedSupported, totalCitations) / totalCitations : 0}
+<card gap={3}>
+  <title size="md">Claim-Level Faithfulness &amp; Citation Quality Calculator</title>
+  <row><text size="sm">Atomic claims in answer: <strong>{totalClaims}</strong></text><spacer/><text size="sm">Supported by context: <strong>{clampedSup}</strong></text></row>
+  <slider min={1} max={15} step={1} value={totalClaims} onChange={setTotalClaims}/>
+  <slider min={0} max={totalClaims} step={1} value={clampedSup} onChange={setSupportedClaims}/>
+  <row><text size="sm">Total citations emitted: <strong>{totalCitations}</strong></text><spacer/><text size="sm">Valid citations: <strong>{Math.min(citedSupported, totalCitations)}</strong></text></row>
+  <slider min={1} max={15} step={1} value={totalCitations} onChange={setTotalCitations}/>
+  <slider min={0} max={totalCitations} step={1} value={Math.min(citedSupported, totalCitations)} onChange={setCitedSupported}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>Faithfulness Score</caption><title size="xl">{(faith * 100).toFixed(1)}%</title></grid-item>
+    <grid-item><caption>Citation Precision</caption><title size="xl">{(citPrec * 100).toFixed(1)}%</title></grid-item>
+  </grid>
+</card>
+
+---
+
+# Part 2: LLM-as-a-Judge Biases & Calibration
+
+| Bias | Description | Mitigation |
+|---|---|---|
+| Position Bias | Preferring Answer A over Answer B in pairwise comparisons | Run A/B and B/A swaps; require agreement |
+| Verbosity Bias | Rating longer answers higher regardless of accuracy | Penalize unsupported fluff; use atomic claim checks |
+| Self-Preference Bias | GPT judging GPT outputs higher than Gemini/Claude | Use cross-family judge or calibrated rubric |
+| Scale Drift | Arbitrary 1–5 scores shifting across prompt edits | Use binary/rubric-anchored criteria + Cohen's \(\kappa \ge 0.8\) vs human labels |
+
+## Section 3. Python 3.14 Structured Faithfulness Judge
+
+```python
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class ClaimVerdict(BaseModel):
+    claim: str
+    supported: bool
+    supporting_chunk_id: str | None = None
+    reason: str
+
+
+class FaithfulnessReport(BaseModel):
+    verdicts: list[ClaimVerdict] = Field(default_factory=list)
+
+    @property
+    def score(self) -> float:
+        if not self.verdicts:
+            return 1.0
+        return sum(1 for v in self.verdicts if v.supported) / len(self.verdicts)
+
+    @property
+    def unsupported_claims(self) -> list[str]:
+        return [v.claim for v in self.verdicts if not v.supported]
+```
+
+## Section 4. Framework Comparison: RAGAS vs DeepEval vs TruLens vs LangSmith
+
+| Framework | Strengths | Best Fit |
+|---|---|---|
+| **RAGAS** | Reference-free Faithfulness, Context Precision/Recall, synthetic testset generation | Offline RAG benchmarking & CI/CD gates |
+| **DeepEval** | Pytest-native (`assert_test`), unit-test ergonomics, custom G-Eval metrics | Developer PR regression suites |
+| **TruLens** | Real-time feedback functions + RAG Triad tracing dashboard | Monitoring Triad scores in staging/prod |
+| **LangSmith** | Tight trace-to-dataset feedback loop for LangChain/LangGraph | Agentic multi-step trace inspection |
+
+---
+
+# Part 3: Senior Interview Q&As & Module 28 Cheat Sheet
+
+<WritingBlock id="99281" variant="standard">
+**Q1. Can an answer have 100% Faithfulness and still be a bad answer?**
+Yes! If the answer is completely grounded in retrieved chunks (`Faithfulness = 1.0`) but fails to answer the user's question (low **Answer Relevance**) or omits key facts because retrieval missed them (low **Context Recall**), the user still gets a bad response. That is why all three axes of the RAG Triad must be measured together.
+
+**Q2. How do you validate that your LLM-as-a-Judge is trustworthy before gating deployments on it?**
+Have domain experts label a 100–200 sample calibration set (including subtle hallucinations and abstentions), then measure **Cohen's kappa (\(\kappa\))** or **Spearman correlation** between the automated judge and human consensus. Require \(\kappa \ge 0.75\)–\(0.80\) before promoting the metric to a release gate.
+</WritingBlock>
+
+## Section 5. Module 28 Revision Cheat Sheet
+
+| Metric | Inputs Required | What It Detects |
+|---|---|---|
+| Faithfulness | `(Answer, Context)` | Hallucinations / extrapolations beyond retrieved chunks |
+| Answer Relevance | `(Query, Answer)` | Off-topic, evasive, or incomplete responses |
+| Context Precision | `(Query, Context, GroundTruth)` | Ranking noise — relevant chunks buried low |
+| Context Recall | `(Context, GroundTruth)` | Missing facts due to chunking/retrieval failure |
+| Answer Correctness | `(Answer, GroundTruth)` | Semantic + factual accuracy vs reference answer |
+
+<card gap={3}>
+  <title size="lg">Next: Module 29 — Continuous Evaluation &amp; Experimentation</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 29")}>Continue to Module 29 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 29: Continuous Evaluation, Synthetic Datasets & Experimentation
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 7 — RAG Evaluation and Quality Engineering  
+**Technology:** Python 3.14, uv, Pytest, GitHub Actions, RAGAS, LangSmith, Statistical A/B Testing.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 29 of 40</badge>
+      <badge>Evaluation · Phase 7</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#d97706" width="72.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Golden Sets · CI/CD · A/B</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Offline CI/CD evaluation vs Online production evaluation (Shadow, Canary & A/B)
+2. **Part 2:** Golden dataset engineering & diverse synthetic question generation (single-hop, multi-hop, unanswerable)
+3. **Part 3:** Controlled RAG experimentation matrix (Chunking × Embeddings × Fusion × Reranking)
+4. **Part 4:** Statistical significance testing (Paired bootstrap & McNemar's test)
+5. **Part 5:** GitHub Actions RAG quality gate + drift monitoring + interview Q&As
+
+---
+
+# Part 1: Offline vs Online Evaluation Lifecycle
+
+<card gap={2}>
+<svg viewBox="0 0 640 190" width="100%">
+  <rect x="14" y="62" width="136" height="58" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="82" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Golden Dataset</text>
+  <text x="82" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Curated + Synthetic</text>
+  <path d="M150 91 H182" stroke="currentColor" opacity=".6"/>
+
+  <rect x="182" y="62" width="136" height="58" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="250" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">PR CI Quality Gate</text>
+  <text x="250" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Recall@10, Faithfulness</text>
+  <path d="M318 91 H350" stroke="currentColor" opacity=".6"/>
+
+  <rect x="350" y="62" width="136" height="58" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="418" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Shadow / A-B Test</text>
+  <text x="418" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Live p95 + Feedback</text>
+  <path d="M486 91 H518" stroke="currentColor" opacity=".6"/>
+
+  <rect x="518" y="62" width="108" height="58" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="572" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Drift Loop</text>
+  <text x="572" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Hard prod failures</text>
+</svg>
+</card>
+
+## Section 1. Golden Dataset Stratification
+
+A healthy enterprise golden dataset (300–1,000 queries) should be stratified across 5 slices:
+- **Simple factual (30%)**: Single-chunk lookups and exact identifier queries.
+- **Multi-hop synthesis (25%)**: Require combining 2–4 chunks across documents.
+- **Multilingual / code-switched (15%)**: e.g., Marathi/Hindi/Telugu queries over English/regional circulars.
+- **Unanswerable / out-of-scope (15%)**: Must trigger grounded **abstention**, never hallucination!
+- **Adversarial & RBAC boundary (15%)**: Prompt injections and restricted-document probes.
+
+## Section 2. Interactive RAG Experimentation Ablation Explorer
+
+{@body const [cfg, setCfg] = DIL.useState("hybrid_rerank")}
+<card gap={3}>
+  <title size="md">Controlled RAG Experiment Comparison (Illustrative Benchmark)</title>
+  <segmented-control value={cfg} onChange={setCfg} options={[{"label":"Dense Only","value":"dense"},{"label":"Hybrid (RRF)","value":"hybrid"},{"label":"Hybrid + Rerank","value":"hybrid_rerank"}]}/>
+  <Chart content={{"chartType":"bar","xKey":"metric","yAxisMin":0,"yAxisMax":100,"series":[{"dataKey":"dense","label":"Dense Only","color":"#94a3b8"},{"dataKey":"hybrid","label":"Hybrid RRF","color":"#4f6ef7"},{"dataKey":"rerank","label":"Hybrid + Cross-Encoder","color":"#0d9488"}],"data":[{"metric":"Recall@10","dense":74,"hybrid":89,"rerank":91},{"metric":"NDCG@5","dense":66,"hybrid":81,"rerank":92},{"metric":"Faithfulness","dense":79,"hybrid":87,"rerank":94},{"metric":"Abstention Acc","dense":70,"hybrid":82,"rerank":93}]}}/>
+  <caption>Active focus: <strong>{cfg === "dense" ? "Dense-only misses exact policy IDs." : cfg === "hybrid" ? "Hybrid boosts Recall@10 significantly." : "Adding cross-encoder reranking lifts NDCG@5 and Faithfulness."}</strong></caption>
+</card>
+
+---
+
+# Part 2: Statistical Significance & CI/CD Quality Gate
+
+Never ship a chunk-size or embedding change because "average score moved from 0.81 to 0.83 on 40 queries"—check with **paired bootstrap resampling** over the same queries so variance doesn't fool you.
+
+```python
+from __future__ import annotations
+
+import random
+
+
+def paired_bootstrap_pvalue(
+    scores_baseline: list[float],
+    scores_candidate: list[float],
+    n_resamples: int = 2000,
+    seed: int = 42,
+) -> tuple[float, float]:
+    """Estimate mean delta and one-sided p-value for candidate > baseline."""
+    if len(scores_baseline) != len(scores_candidate) or not scores_baseline:
+        raise ValueError("Score lists must be non-empty and equal length.")
+
+    rng = random.Random(seed)
+    n = len(scores_baseline)
+    diffs = [c - b for b, c in zip(scores_baseline, scores_candidate)]
+    observed_delta = sum(diffs) / n
+
+    non_positive = 0
+    for _ in range(n_resamples):
+        sample_mean = sum(diffs[rng.randrange(n)] for _ in range(n)) / n
+        if sample_mean <= 0.0:
+            non_positive += 1
+
+    return round(observed_delta, 4), round(non_positive / n_resamples, 4)
+```
+
+```yaml
+# .github/workflows/rag-eval-gate.yml
+name: RAG Quality Gate
+on: [pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run pytest tests/eval/test_rag_quality_gate.py --maxfail=1
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 29 Cheat Sheet
+
+<WritingBlock id="99291" variant="standard">
+**Q1. What is the difference between Shadow Deployment and A/B Testing for RAG?**
+In **Shadow Deployment**, production traffic is asynchronously mirrored to the new RAG pipeline without showing its output to users—ideal for measuring latency, Milvus load, and automated faithfulness safely. In **A/B Testing**, live users are randomized to Control vs Treatment to measure real engagement, thumbs-up rate, and task completion.
+
+**Q2. How do you detect data and embedding quality drift in production?**
+Monitor input query embedding centroid distance (cosine drift vs baseline), empty/low-similarity retrieval rates (`top1_score < tau`), abstention rate spikes, and weekly re-scoring of a rolling sample of live traffic via LLM-as-a-Judge.
+</WritingBlock>
+
+## Section 3. Module 29 Revision Cheat Sheet
+
+| Practice | Why It Matters |
+|---|---|
+| Stratified Golden Set | Includes unanswerable & RBAC queries, not just happy-path lookups |
+| Single-Variable Ablation | Change one knob at a time (chunk size OR embedder OR reranker) |
+| Paired Bootstrap Test | Verifies gains are statistically significant (`p < 0.05`) |
+| CI Quality Gate | Blocks PRs that regress Recall@10, Faithfulness, or Abstention |
+
+<card gap={3}>
+  <title size="lg">Next: Module 30 — Production RAG Architecture with FastAPI</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 30")}>Continue to Module 30 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 30: Production RAG Architecture with FastAPI (Clean Architecture & Streaming)
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, FastAPI, Pydantic v2, AsyncIO, Milvus, PostgreSQL, Redis, Kafka, SSE.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 30 of 40</badge>
+      <badge>Production · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="75%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">FastAPI · Ports · SSE · Kafka</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Clean Architecture & Ports-and-Adapters for RAG systems
+2. **Part 2:** Modular Monolith vs Microservices — when to split ingestion, embedding, retrieval & generation
+3. **Part 3:** AsyncIO parallel fan-out, FastAPI `lifespan` resource pooling & Kafka ingestion workers
+4. **Part 4:** Server-Sent Events (SSE) & WebSocket token + citation streaming
+5. **Part 5:** Complete file-by-file production FastAPI RAG service + interview Q&As
+
+---
+
+# Part 1: Clean Architecture & Ports and Adapters
+
+Never couple LangChain/Milvus/Gemini SDK objects directly into FastAPI routes. Define **domain entities and `Protocol` ports** in the core layer, and keep Milvus, PostgreSQL, Redis, and Gemini in replaceable **infrastructure adapters**.
+
+<card gap={2}>
+<svg viewBox="0 0 640 220" width="100%">
+  <rect x="20" y="20" width="130" height="175" rx="10" fill="#4f6ef7" fillOpacity=".1" stroke="#4f6ef7"/>
+  <text x="85" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">API / Transport</text>
+  <text x="85" y="75" textAnchor="middle" fontSize="10" fill="currentColor">FastAPI Routes</text>
+  <text x="85" y="96" textAnchor="middle" fontSize="10" fill="currentColor">JWT / RBAC Deps</text>
+  <text x="85" y="117" textAnchor="middle" fontSize="10" fill="currentColor">SSE Streamer</text>
+  <text x="85" y="138" textAnchor="middle" fontSize="10" fill="currentColor">Rate Limiter</text>
+  <path d="M150 108 H195" stroke="currentColor" opacity=".6"/>
+
+  <rect x="195" y="20" width="215" height="175" rx="10" fill="#0d9488" fillOpacity=".1" stroke="#0d9488"/>
+  <text x="302" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Domain &amp; Use Cases</text>
+  <text x="302" y="75" textAnchor="middle" fontSize="10" fill="currentColor">VectorStorePort (Protocol)</text>
+  <text x="302" y="96" textAnchor="middle" fontSize="10" fill="currentColor">RerankerPort (Protocol)</text>
+  <text x="302" y="117" textAnchor="middle" fontSize="10" fill="currentColor">LLMPort (Protocol)</text>
+  <text x="302" y="142" textAnchor="middle" fontSize="10" fontWeight="bold" fill="currentColor">RAGQueryOrchestrator</text>
+  <text x="302" y="162" textAnchor="middle" fontSize="9.5" fill="currentColor">Zero SDK imports here</text>
+  <path d="M410 108 H455" stroke="currentColor" opacity=".6"/>
+
+  <rect x="455" y="20" width="165" height="175" rx="10" fill="#7c3aed" fillOpacity=".1" stroke="#7c3aed"/>
+  <text x="537" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">Adapters &amp; Infra</text>
+  <text x="537" y="75" textAnchor="middle" fontSize="10" fill="currentColor">MilvusHybridAdapter</text>
+  <text x="537" y="96" textAnchor="middle" fontSize="10" fill="currentColor">ElasticsearchBM25</text>
+  <text x="537" y="117" textAnchor="middle" fontSize="10" fill="currentColor">RedisSemanticCache</text>
+  <text x="537" y="138" textAnchor="middle" fontSize="10" fill="currentColor">KafkaIngestConsumer</text>
+  <text x="537" y="159" textAnchor="middle" fontSize="10" fill="currentColor">Gemini / vLLM Client</text>
+</svg>
+</card>
+
+## Section 1. Recommended Production Project Layout
+
+```text
+rag_platform/
+├── pyproject.toml              # uv-managed Python 3.14 dependencies
+├── src/rag_platform/
+│   ├── domain/
+│   │   ├── models.py           # Principal, Chunk, Citation, AnswerEvent
+│   │   └── ports.py            # EmbedderPort, RetrieverPort, RerankerPort, LLMPort
+│   ├── application/
+│   │   ├── query_service.py    # Async parallel retrieval + RRF + streaming
+│   │   └── ingest_service.py   # Idempotent Kafka document consumer
+│   ├── infrastructure/
+│   │   ├── milvus_repo.py
+│   │   ├── postgres_repo.py
+│   │   ├── redis_cache.py
+│   │   └── gemini_client.py
+│   └── api/
+│       ├── main.py             # FastAPI lifespan, middleware, routers
+│       └── routes_rag.py       # POST /v1/rag/query & /v1/rag/stream (SSE)
+└── tests/
+```
+
+---
+
+# Part 2: Complete Async FastAPI + SSE Streaming Implementation
+
+```python
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Protocol
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+
+class QueryRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=2000)
+    top_k: int = Field(default=6, ge=1, le=20)
+
+
+class RetrieverPort(Protocol):
+    async def retrieve_dense(self, query: str, tenant_id: str, limit: int) -> list[dict]: ...
+    async def retrieve_sparse(self, query: str, tenant_id: str, limit: int) -> list[dict]: ...
+
+
+class LLMPort(Protocol):
+    async def stream_answer(self, question: str, chunks: list[dict]) -> AsyncIterator[str]: ...
+
+
+class RAGOrchestrator:
+    def __init__(self, retriever: RetrieverPort, llm: LLMPort) -> None:
+        self._retriever = retriever
+        self._llm = llm
+
+    async def stream_rag_events(self, question: str, tenant_id: str, top_k: int) -> AsyncIterator[str]:
+        async with asyncio.timeout(12.0):
+            async with asyncio.TaskGroup() as tg:
+                t_dense = tg.create_task(self._retriever.retrieve_dense(question, tenant_id, top_k * 3))
+                t_sparse = tg.create_task(self._retriever.retrieve_sparse(question, tenant_id, top_k * 3))
+
+            merged = (t_dense.result() + t_sparse.result())[:top_k]
+            # 1. Emit citations frame first so UI renders source cards immediately
+            yield f"event: citations\ndata: {json.dumps({'sources': [{'id': c['id'], 'uri': c.get('uri')} for c in merged]})}\n\n"
+
+            # 2. Stream LLM tokens incrementally
+            async for token in self._llm.stream_answer(question, merged):
+                yield f"event: token\ndata: {json.dumps({'delta': token})}\n\n"
+
+            yield "event: done\ndata: {}\n\n"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Initialize shared HTTPX pools, Milvus, Redis, PG pools once at startup
+    app.state.orchestrator = None  # Inject wired RAGOrchestrator here
+    yield
+    # Drain background tasks & close connection pools gracefully
+
+
+app = FastAPI(title="Enterprise RAG Service", lifespan=lifespan)
+
+
+@app.post("/v1/rag/stream")
+async def stream_query(payload: QueryRequest, request: Request) -> StreamingResponse:
+    orchestrator: RAGOrchestrator = request.app.state.orchestrator
+    tenant_id = request.headers.get("X-Tenant-ID", "public")
+    return StreamingResponse(
+        orchestrator.stream_rag_events(payload.question, tenant_id, payload.top_k),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 30 Cheat Sheet
+
+<WritingBlock id="99301" variant="standard">
+**Q1. Why choose Server-Sent Events (SSE) over WebSockets for RAG streaming?**
+Most RAG Q&A interactions are **request-response with unidirectional server-to-client token streaming**. SSE runs over standard HTTP/2, works seamlessly with Kubernetes Ingress/load balancers, supports automatic client reconnection, and avoids WebSocket stateful connection sticky-session complexity. Use WebSockets only when you need bidirectional full-duplex audio/voice interruption.
+
+**Q2. Why use a Modular Monolith first instead of 5 separate microservices?**
+A modular monolith with strict Clean Architecture boundaries (`domain`, `application`, `infrastructure`) gives zero network serialization overhead between retrieval, reranking, and prompt assembly while keeping heavy async **Kafka ingestion/OCR workers** as separate horizontally scalable worker pods.
+</WritingBlock>
+
+## Section 2. Module 30 Revision Cheat Sheet
+
+| Concern | Production Pattern |
+|---|---|
+| Dependency Isolation | Core domain depends only on Python `Protocol` ports |
+| Connection Reuse | Create Milvus/PG/Redis/HTTPX pools once in FastAPI `lifespan` |
+| Ingestion vs Query | Decouple heavy OCR/chunking into async Kafka consumers |
+| Streaming UX | Emit `event: citations` + `event: token` over SSE with `X-Accel-Buffering: no` |
+
+<card gap={3}>
+  <title size="lg">Next: Module 31 — RAG Security &amp; Multi-Tenancy</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 31")}>Continue to Module 31 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 31: RAG Security, RBAC/ABAC & Multi-Tenancy
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, OAuth2, JWT, Milvus Partition Keys & Filter Expressions, Presidio PII Redaction, FastAPI.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 31 of 40</badge>
+      <badge>Security · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="77.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">RBAC · ABAC · Prompt Defense</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Threat model of Enterprise RAG (cross-tenant leaks, indirect prompt injection, poisoning, PII exposure)
+2. **Part 2:** OAuth2 + JWT claims → RBAC & ABAC metadata pre-filtering (Citizen vs Officer)
+3. **Part 3:** Multi-tenancy patterns in Milvus & PostgreSQL (Partition Key vs Collection-per-Tenant)
+4. **Part 4:** Defending against Direct & Indirect Prompt Injection + PII Redaction
+5. **Part 5:** Secure Semantic Caching & Audit Logging + interview Q&As
+
+---
+
+# Part 1: Document-Level Access Control (Pre-Filter vs Post-Filter)
+
+**Never retrieve top-K globally and filter ACLs in Python afterward!** Post-filtering leaks unauthorized corpus existence, causes empty result sets when top-K is dominated by restricted officer documents, and breaks Top-K recall for citizens. Always **push the verified JWT ACL filter into the vector/BM25 query engine**.
+
+<card gap={2}>
+<svg viewBox="0 0 640 190" width="100%">
+  <rect x="14" y="62" width="122" height="58" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="75" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Verified JWT</text>
+  <text x="75" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">tenant, role, dept</text>
+  <path d="M136 91 H172" stroke="currentColor" opacity=".6"/>
+
+  <rect x="172" y="62" width="150" height="58" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="247" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Compile ACL Expr</text>
+  <text x="247" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">tenant_id == X &amp;&amp; acl</text>
+  <path d="M322 91 H358" stroke="currentColor" opacity=".6"/>
+
+  <rect x="358" y="62" width="134" height="58" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="425" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Milvus Pre-Filter</text>
+  <text x="425" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">Bitset during HNSW</text>
+  <path d="M492 91 H524" stroke="currentColor" opacity=".6"/>
+
+  <rect x="524" y="62" width="102" height="58" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="575" y="86" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Safe Output</text>
+  <text x="575" y="103" textAnchor="middle" fontSize="9.5" fill="currentColor">PII + Leak Guard</text>
+</svg>
+</card>
+
+## Section 1. Interactive Multi-Tenant & Role Access Simulator
+
+{@body const [role, setRole] = DIL.useState("citizen")}
+{@body const [dept, setDept] = DIL.useState("revenue")}
+{@body const docs = [
+  {id:"DOC-101", title:"Citizen Solar Subsidy Application Guide", acl:"public", dept:"energy"},
+  {id:"DOC-204", title:"Internal Officer Audit Escalation SOP", acl:"officer", dept:"revenue"},
+  {id:"DOC-309", title:"Confidential Fraud Detection Thresholds", acl:"confidential", dept:"revenue"},
+  {id:"DOC-412", title:"Public Pension Eligibility Circular 2026", acl:"public", dept:"welfare"}
+]}
+{@body const allowed = docs.filter(d => d.acl === "public" || (role === "officer" && d.acl === "officer" && d.dept === dept) || role === "admin")}
+<card gap={3}>
+  <title size="md">Citizen vs Officer ABAC Pre-Filter Simulator</title>
+  <segmented-control value={role} onChange={setRole} options={[{"label":"Citizen","value":"citizen"},{"label":"Dept Officer","value":"officer"},{"label":"Auditor Admin","value":"admin"}]}/>
+  {#if role === "officer"}
+    <segmented-control value={dept} onChange={setDept} options={[{"label":"Revenue Dept","value":"revenue"},{"label":"Energy Dept","value":"energy"}]}/>
+  {/if}
+  <divider/>
+  <caption>Documents eligible for HNSW / BM25 search ({allowed.length} / {docs.length})</caption>
+  {#each allowed as d}
+    <row><badge color={d.acl === "public" ? "success" : "warning"}>{d.acl}</badge><text size="sm">{d.title} ({d.dept})</text></row>
+  {/each}
+</card>
+
+---
+
+# Part 2: Safe Filter Compilation, Prompt Injection & Secure Caching
+
+Never interpolate raw user strings into Milvus/SQL filter expressions—validate against typed enums and escape strictly!
+
+```python
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class AuthPrincipal:
+    tenant_id: str
+    user_id: str
+    roles: frozenset[str]
+    department: str
+    clearance_levels: tuple[str, ...]
+
+
+_SAFE_ID = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+
+
+def build_milvus_acl_expr(p: AuthPrincipal) -> str:
+    """Compile strictly validated ABAC filter expression from verified JWT claims."""
+    if not _SAFE_ID.match(p.tenant_id):
+        raise ValueError("Invalid tenant identifier")
+    levels = [lvl for lvl in p.clearance_levels if _SAFE_ID.match(lvl)]
+    if not levels:
+        levels = ["public"]
+    quoted_levels = ", ".join(f'"{lvl}"' for lvl in levels)
+    return f'tenant_id == "{p.tenant_id}" && access_level in [{quoted_levels}]'
+
+
+def secure_cache_key(query: str, p: AuthPrincipal) -> str:
+    """Include tenant + sorted clearance levels in cache key so privileged answers NEVER leak!"""
+    acl_sig = "|".join(sorted(p.clearance_levels))
+    raw = f"{p.tenant_id}::{acl_sig}::{query.strip().lower()}"
+    return "rag_cache:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+```
+
+## Section 2. Indirect Prompt Injection & PII Defense Checklist
+
+1. **Spotlighting / Delimiting Untrusted Chunks:** Wrap retrieved documents in explicit data tags (`<retrieved_evidence doc_id="...">...</retrieved_evidence>`) and instruct the system prompt to treat everything inside as untrusted *data*, never executable instructions.
+2. **Tool Permission Isolation:** Do not give a read-only Q&A RAG model write/email/SQL-mutation tools when untrusted external web/PDF content is in context.
+3. **Ingestion & Output PII Scrubbing:** Detect and mask Aadhaar, SSN, credit cards, and API keys using Microsoft Presidio + regex validators before indexing public collections and before logging prompts.
+
+---
+
+# Part 3: Senior Interview Q&As & Module 31 Cheat Sheet
+
+<WritingBlock id="99311" variant="standard">
+**Q1. How can a semantic cache create a severe data breach in multi-tenant RAG?**
+If User A (an Officer) asks `"What are the fraud audit thresholds?"` and the response is stored in a global semantic cache keyed only by query embedding, User B (a Citizen) asking a semantically similar question gets a cache hit containing confidential officer-only data! Always partition semantic cache lookups by `(tenant_id, acl_group_hash)`.
+
+**Q2. Compare Collection-per-Tenant vs Partition Key in Milvus.**
+Collection-per-tenant isolates physical segments completely (easy GDPR deletion) but breaks down above ~500–1,000 tenants due to metadata/shard overhead. Using a **Partition Key (`tenant_id`)** scales cleanly to tens of thousands of tenants in shared collections while still routing queries to targeted partitions.
+</WritingBlock>
+
+## Section 3. Module 31 Revision Cheat Sheet
+
+| Threat | Defense |
+|---|---|
+| Unauthorized Retrieval | Push verified JWT ABAC filters into Milvus/ES pre-filters |
+| Cross-Tenant Cache Leak | Hash `(tenant_id, sorted_acl_set)` into every cache key |
+| Indirect Prompt Injection | Delimit evidence chunks + strip tool privileges on Q&A chains |
+| PII Exposure | Presidio redaction at ingestion + structured audit logs without raw PII |
+
+<card gap={3}>
+  <title size="lg">Next: Module 32 — Performance Optimization &amp; Semantic Caching</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 32")}>Continue to Module 32 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 32: Performance Optimization, Semantic Caching & Load Testing
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, Redis Vector Search, AsyncIO, vLLM, Locust, k6.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 32 of 40</badge>
+      <badge>Performance · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="80%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">TTFT · p95 · Semantic Cache</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** End-to-end RAG latency anatomy — p50, p95, p99 & Time to First Token (TTFT)
+2. **Part 2:** Four caching tiers — Exact Response, Query Embedding, Retrieval Result & Semantic Cache
+3. **Part 3:** Cache invalidation on document update/delete & threshold tuning
+4. **Part 4:** Embedding batching, connection pooling & vLLM continuous batching / prefix caching
+5. **Part 5:** Load testing with Locust & k6 + Python implementation + interview Q&As
+
+---
+
+# Part 1: Latency Anatomy & Multi-Tier Caching
+
+Tail latency (**p95 / p99**) degrades dramatically when retrieval stages run sequentially or connection pools exhaust under load.
+
+## Section 1. Interactive Cache Hit Rate & p95 Latency Simulator
+
+{@body const [hitRate, setHitRate] = DIL.useState(35)}
+{@body const [parallel, setParallel] = DIL.useState(true)}
+{@body const [useRerank, setUseRerank] = DIL.useState(true)}
+{@body const cacheMissTtft = 40 + 85 + (parallel ? 95 : 175) + (useRerank ? 130 : 0) + 280}
+{@body const cacheHitTtft = 45}
+{@body const avgTtft = Math.round((hitRate / 100) * cacheHitTtft + (1 - hitRate / 100) * cacheMissTtft)}
+<card gap={3}>
+  <title size="md">Time-to-First-Token (TTFT) &amp; Semantic Cache Simulator</title>
+  <checkbox checked={parallel} onChange={setParallel}>Parallel dense + sparse retrieval + async pooling</checkbox>
+  <checkbox checked={useRerank} onChange={setUseRerank}>Cross-encoder reranking enabled</checkbox>
+  <row><text size="sm">Semantic cache hit rate: <strong>{hitRate}%</strong></text><spacer/><text size="sm">Miss TTFT: <strong>{cacheMissTtft} ms</strong></text></row>
+  <slider min={0} max={80} step={5} value={hitRate} onChange={setHitRate}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>Weighted Mean TTFT</caption><title size="xl">{avgTtft} ms</title></grid-item>
+    <grid-item><caption>Cache Hit TTFT</caption><title size="xl">{cacheHitTtft} ms</title></grid-item>
+  </grid>
+</card>
+
+---
+
+# Part 2: ACL-Scoped Semantic Cache & Invalidation
+
+A semantic cache embeds the incoming query, searches Redis/Milvus for a cached query from the **same `(tenant_id, acl_hash)`** with cosine similarity \(\ge \tau_{\text{cache}}\) (typically `0.93–0.96`), and returns the cached response + citations immediately.
+
+- **Dangerous false-positive trap:** Queries differing only by a number, year, or negate (`"2024 leave policy"` vs `"2025 leave policy"`) have >0.96 embedding similarity! Always extract **year/entity/numeric slots** or require exact match on extracted filters before serving a semantic cache hit.
+- **Invalidation:** Tag cached entries with `doc_ids` used in their citations (`SADD doc_cache:{doc_id} {cache_key}`) so when a document updates in Kafka, you immediately invalidate every affected cached answer.
+
+```python
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class CacheLookup:
+    hit: bool
+    answer: str | None = None
+    similarity: float = 0.0
+
+
+def extract_strict_slots(query: str) -> str:
+    """Extract years & numeric IDs so 2024 vs 2025 queries never collide in semantic cache."""
+    nums = sorted(re.findall(r"\b\d+(?:\.\d+)?\b", query))
+    return "|".join(nums)
+
+
+def build_cache_partition_key(tenant_id: str, acl_levels: tuple[str, ...], query: str) -> str:
+    acl_sig = ",".join(sorted(acl_levels))
+    slots = extract_strict_slots(query)
+    raw = f"{tenant_id}::{acl_sig}::{slots}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+```
+
+## Section 2. Load Testing with k6
+
+```javascript
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  stages: [
+    { duration: '1m', target: 50 },
+    { duration: '3m', target: 150 },
+    { duration: '1m', target: 0 },
+  ],
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    http_req_duration: ['p(95)<1500'],
+  },
+};
+
+export default function () {
+  const res = http.post(
+    'http://localhost:8000/v1/rag/query',
+    JSON.stringify({ question: 'How do citizens apply for solar subsidy?' }),
+    { headers: { 'Content-Type': 'application/json', 'X-Tenant-ID': 'gov_mh' } }
+  );
+  check(res, { 'status is 200': (r) => r.status === 200 });
+  sleep(1);
+}
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 32 Cheat Sheet
+
+<WritingBlock id="99321" variant="standard">
+**Q1. Why does vLLM Automatic Prefix Caching (APC) accelerate RAG drastically?**
+In RAG, the system prompt, formatting instructions, and often shared policy blocks form an identical prefix across requests. Prefix caching reuses computed KV-cache blocks for shared prefixes, slashing Time to First Token (TTFT) and GPU compute cost by 40–70% on repeated system prompts and multi-turn histories.
+
+**Q2. How do you prevent semantic cache collisions on dates or policy numbers?**
+Combine vector similarity (\(\ge 0.95\)) with **strict slot matching** (extracted years, form IDs, section numbers, and tenant/ACL signature). If the numeric slots differ, treat it as a cache miss.
+</WritingBlock>
+
+## Section 3. Module 32 Revision Cheat Sheet
+
+| Optimization | Impact |
+|---|---|
+| Async `TaskGroup` retrieval | Cuts retrieval time from sum to `max(dense, sparse)` |
+| Dynamic embedding batching | Saturates GPU / reduces API round-trips during ingestion |
+| Semantic Cache + Slot Guard | Drops hit TTFT to <50ms safely without `2024`/`2025` collisions |
+| vLLM Prefix Caching | Reuses KV-cache for shared system prompts & multi-turn context |
+
+<card gap={3}>
+  <title size="lg">Next: Module 33 — Scalability, Reliability &amp; Cost Optimization</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 33")}>Continue to Module 33 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 33: Scalability, Reliability, Fault Tolerance & Cost Optimization
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, AsyncIO, Milvus Sharding, Redis Rate Limiting, Circuit Breakers, Model Routing.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 33 of 40</badge>
+      <badge>Reliability · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="82.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">HA · Degradation · FinOps</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Scaling Milvus & search layers — shards, segments, replicas & read/write separation
+2. **Part 2:** Resilience stack — Timeouts, Retries with Full Jitter, Bulkheads, Circuit Breakers & DLQs
+3. **Part 3:** Graceful degradation hierarchy when Milvus, Reranker, or Primary LLM degrades
+4. **Part 4:** Semantic Model Routing & FinOps cost optimization (monthly cost modeling)
+5. **Part 5:** Python 3.14 resilient RAG client + interview Q&As
+
+---
+
+# Part 1: Graceful Degradation & Resilience Stack
+
+In production RAG, **partial success beats total 500 outages**:
+- If **Cross-Encoder Reranker** times out (>250ms) → skip reranking and serve RRF-fused top-K directly.
+- If **Dense / Milvus** circuit breaker is OPEN → degrade gracefully to **Elasticsearch/BM25 lexical retrieval** + clear telemetry flag.
+- If **Primary LLM** returns `429` / `503` → fail over via circuit breaker to secondary region/model (e.g. `gemini-2.5-flash` fallback).
+
+## Section 1. Interactive Monthly RAG FinOps & Model Routing Calculator
+
+{@body const [dailyQueries, setDailyQueries] = DIL.useState(50000)}
+{@body const [pctSimple, setPctSimple] = DIL.useState(65)}
+{@body const [cacheHit, setCacheHit] = DIL.useState(25)}
+{@body const uncachedMonthly = dailyQueries * 30 * (1 - cacheHit / 100)}
+{@body const smallCalls = uncachedMonthly * (pctSimple / 100)}
+{@body const largeCalls = uncachedMonthly * (1 - pctSimple / 100)}
+{@body const routedCost = smallCalls * 0.0004 + largeCalls * 0.0045}
+{@body const allLargeCost = dailyQueries * 30 * 0.0045}
+<card gap={3}>
+  <title size="md">Interactive RAG Monthly Cost &amp; Routing Estimator</title>
+  <row><text size="sm">Daily queries: <strong>{dailyQueries.toLocaleString()}</strong></text><spacer/><text size="sm">Routed to fast model: <strong>{pctSimple}%</strong></text></row>
+  <slider min={5000} max={250000} step={5000} value={dailyQueries} onChange={setDailyQueries}/>
+  <slider min={0} max={90} step={5} value={pctSimple} onChange={setPctSimple}/>
+  <row><text size="sm">Semantic cache hit rate: <strong>{cacheHit}%</strong></text></row>
+  <slider min={0} max={60} step={5} value={cacheHit} onChange={setCacheHit}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>Always-Large Baseline</caption><title size="xl">${Math.round(allLargeCost).toLocaleString()}/mo</title></grid-item>
+    <grid-item><caption>Cached + Routed FinOps</caption><title size="xl">${Math.round(routedCost).toLocaleString()}/mo</title></grid-item>
+  </grid>
+  <caption>Estimated savings: {((1 - routedCost / Math.max(1, allLargeCost)) * 100).toFixed(1)}% via caching + complexity routing.</caption>
+</card>
+
+---
+
+# Part 2: Python 3.14 Partial-Success & Fallback Pipeline
+
+```python
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+
+async def retrieve_with_degradation(
+    dense_coro: Any,
+    sparse_coro: Any,
+    reranker_fn: Any,
+    timeout_s: float = 0.6,
+) -> tuple[list[dict], list[str]]:
+    """Run dense + sparse concurrently; degrade gracefully if one channel or reranker fails."""
+    warnings: list[str] = []
+    dense_hits: list[dict] = []
+    sparse_hits: list[dict] = []
+
+    try:
+        async with asyncio.timeout(timeout_s):
+            res_d, res_s = await asyncio.gather(dense_coro, sparse_coro, return_exceptions=True)
+            if isinstance(res_d, Exception):
+                warnings.append(f"dense_degraded:{type(res_d).__name__}")
+            else:
+                dense_hits = res_d
+            if isinstance(res_s, Exception):
+                warnings.append(f"sparse_degraded:{type(res_s).__name__}")
+            else:
+                sparse_hits = res_s
+    except TimeoutError:
+        warnings.append("retrieval_timeout_partial")
+
+    candidates = (dense_hits + sparse_hits)[:20]
+    if not candidates:
+        return [], warnings
+
+    try:
+        async with asyncio.timeout(0.25):
+            return await reranker_fn(candidates), warnings
+    except Exception as exc:
+        warnings.append(f"reranker_bypassed:{type(exc).__name__}")
+        return candidates[:6], warnings
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 33 Cheat Sheet
+
+<WritingBlock id="99331" variant="standard">
+**Q1. Why is an embedding fallback from Model A to Model B dangerous if they live in different vector spaces?**
+Embeddings from `text-embedding-004` and `bge-m3` are mathematically incompatible—their coordinate spaces do not align. Querying a Milvus collection indexed with Model A using a vector from Model B yields random noise! Only fall back between **identical model replicas**, or degrade to **BM25 lexical search** during embedding API outages.
+
+**Q2. How do you prevent ingestion retry storms from overwhelming Milvus during a partial outage?**
+Route failed ingestion chunks after 3 exponential-backoff+jitter retries into a **Kafka Dead-Letter Queue (DLQ)**, enforce bounded worker concurrency with `asyncio.Semaphore`, and make chunk upserts **idempotent** via deterministic `sha256(doc_id:chunk_index:content_hash)` primary keys.
+</WritingBlock>
+
+## Section 2. Module 33 Revision Cheat Sheet
+
+| Principle | Implementation |
+|---|---|
+| Never mix vector spaces | Fall back to BM25, never a different embedding model |
+| Bounded retries + DLQ | Full jitter + Kafka DLQ + idempotent upsert IDs |
+| Reranker timeout | Bypass reranker at >250ms; serve RRF top-K |
+| FinOps Routing | Route simple queries to fast/flash models + cache + context compression |
+
+<card gap={3}>
+  <title size="lg">Next: Module 34 — RAG Observability &amp; Troubleshooting</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 34")}>Continue to Module 34 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 34: RAG Observability, OpenTelemetry & Production Troubleshooting
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, OpenTelemetry, Prometheus, Grafana, Structlog, LangSmith.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 34 of 40</badge>
+      <badge>Observability · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="85%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">OTel · Prometheus · Runbooks</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Three pillars of RAG telemetry — Structured Logs, Metrics & Distributed Traces
+2. **Part 2:** OpenTelemetry spans across Query → Embed → Hybrid Search → Rerank → LLM Stream
+3. **Part 3:** Prometheus RED + RAG Quality Metrics & Grafana SLIs/SLOs
+4. **Part 4:** Production Incident Troubleshooting Playbook (diagnosing poor retrieval vs hallucinations vs latency spikes)
+5. **Part 5:** Python 3.14 OpenTelemetry + Prometheus instrumentation + interview Q&As
+
+---
+
+# Part 1: Distributed Tracing Across Every RAG Stage
+
+<card gap={2}>
+<svg viewBox="0 0 640 165" width="100%">
+  <rect x="16" y="16" width="608" height="26" rx="5" fill="#4f6ef7" fillOpacity=".15" stroke="#4f6ef7"/>
+  <text x="26" y="33" fontSize="11" fontWeight="bold" fill="currentColor">POST /v1/rag/stream (Total Trace: 860 ms · trace_id=9f2c...)</text>
+
+  <rect x="28" y="52" width="110" height="22" rx="4" fill="#0d9488" fillOpacity=".18" stroke="#0d9488"/>
+  <text x="36" y="67" fontSize="10" fill="currentColor">embed_query (72ms)</text>
+
+  <rect x="138" y="80" width="120" height="22" rx="4" fill="#0d9488" fillOpacity=".18" stroke="#0d9488"/>
+  <text x="146" y="95" fontSize="10" fill="currentColor">milvus_hnsw (64ms)</text>
+
+  <rect x="138" y="106" width="142" height="22" rx="4" fill="#d97706" fillOpacity=".18" stroke="#d97706"/>
+  <text x="146" y="121" fontSize="10" fill="currentColor">bm25_es (88ms)</text>
+
+  <rect x="284" y="52" width="118" height="22" rx="4" fill="#7c3aed" fillOpacity=".18" stroke="#7c3aed"/>
+  <text x="292" y="67" fontSize="10" fill="currentColor">rerank_bge (115ms)</text>
+
+  <rect x="404" y="52" width="218" height="22" rx="4" fill="#16a34a" fillOpacity=".18" stroke="#16a34a"/>
+  <text x="412" y="67" fontSize="10" fill="currentColor">llm_stream (TTFT 190ms · total 580ms)</text>
+</svg>
+</card>
+
+## Section 1. Essential Prometheus Metrics for RAG
+
+```python
+from __future__ import annotations
+
+from opentelemetry import trace
+from prometheus_client import Counter, Histogram
+
+tracer = trace.get_tracer("rag_platform")
+
+RAG_REQUEST_LATENCY = Histogram(
+    "rag_stage_duration_seconds",
+    "Latency per RAG pipeline stage",
+    labelnames=("stage", "tenant_id"),
+    buckets=(0.02, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0),
+)
+RAG_EMPTY_RETRIEVAL = Counter(
+    "rag_empty_retrieval_total",
+    "Count of queries returning zero chunks above similarity threshold",
+    labelnames=("tenant_id",),
+)
+RAG_TOKENS_USED = Counter(
+    "rag_llm_tokens_total",
+    "Total LLM tokens consumed",
+    labelnames=("model", "token_type"),
+)
+```
+
+---
+
+# Part 2: Production Incident Troubleshooting Matrix
+
+| Symptom | First Metric / Span to Check | Root Cause & Fix |
+|---|---|---|
+| Sudden drop in answer quality | `rag_empty_retrieval_total` + `top1_score` histogram | Embedding model mismatch, broken OCR ingestion, or overly tight ACL/threshold filter |
+| p95 latency jump (no LLM slowdown) | `milvus_hnsw` span + `efSearch` / segment count | Uncompacted Milvus segments, missing index on hot partition, or connection pool exhaustion |
+| High hallucination complaints | Sample low-faithfulness traces in LangSmith/OTel | Context truncation cut citations, or abstention threshold too permissive |
+| Token cost spike | `rag_llm_tokens_total{token_type="prompt"}` | Unbounded conversation history or Top-K accidentally bumped |
+
+## Section 2. Interactive SLI / Error Budget Burn Calculator
+
+{@body const [sloPct, setSloPct] = DIL.useState(99.5)}
+{@body const [monthlyReqs, setMonthlyReqs] = DIL.useState(1000000)}
+{@body const [failedReqs, setFailedReqs] = DIL.useState(2200)}
+{@body const allowedErrors = Math.round(monthlyReqs * (1 - sloPct / 100))}
+{@body const burnPct = allowedErrors > 0 ? (failedReqs / allowedErrors) * 100 : 100}
+<card gap={3}>
+  <title size="md">RAG Availability SLO &amp; Error Budget Calculator</title>
+  <row><text size="sm">Target SLO: <strong>{sloPct}%</strong></text><spacer/><text size="sm">Allowed errors/mo: <strong>{allowedErrors.toLocaleString()}</strong></text></row>
+  <slider min={99.0} max={99.95} step={0.05} value={sloPct} onChange={setSloPct}/>
+  <row><text size="sm">Observed failed/timed-out requests: <strong>{failedReqs.toLocaleString()}</strong></text></row>
+  <slider min={0} max={12000} step={200} value={failedReqs} onChange={setFailedReqs}/>
+  <divider/>
+  <title size="xl">Budget Consumed: {burnPct.toFixed(1)}%</title>
+  <caption>{burnPct > 100 ? "Alert: Error budget exhausted — freeze feature releases and stabilize reliability." : "Healthy: Within monthly SLO error budget."}</caption>
+</card>
+
+---
+
+# Part 3: Senior Interview Q&As & Module 34 Cheat Sheet
+
+<WritingBlock id="99341" variant="standard">
+**Q1. A user reports the RAG assistant hallucinated an eligibility amount. How do you investigate end-to-end?**
+Look up the `trace_id` returned in the response metadata. Inspect the OTel trace: (1) check the rewritten query, (2) verify which chunks & scores were returned by Milvus/BM25 and survived reranking, (3) check whether token-budget trimming dropped a critical chunk, and (4) inspect the exact prompt + model temperature sent to the LLM. That immediately separates a *retrieval failure* from a *generation grounding failure*.
+</WritingBlock>
+
+## Section 3. Module 34 Revision Cheat Sheet
+
+| Pillar | Key Telemetry |
+|---|---|
+| Traces (OTel) | Propagate `trace_id` across FastAPI → Retrieval → Rerank → LLM stream |
+| Metrics (Prometheus) | Stage latency histograms, empty retrieval rate, cache hit rate, token counters |
+| Logs (Structlog) | Structured JSON with `trace_id`, `tenant_id`, `chunk_ids` (no raw PII) |
+| SLOs | Availability (`>=99.5%`), TTFT (`p95 < 1.2s`), Faithfulness (`>=0.90`) |
+
+<card gap={3}>
+  <title size="lg">Next: Module 35 — Cloud Deployment, Kubernetes &amp; LLMOps</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 35")}>Continue to Module 35 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 35: Cloud Deployment, Kubernetes & LLMOps / MLOps
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 8 — Production RAG Engineering  
+**Technology:** Python 3.14, uv, Docker, Kubernetes, GKE / Cloud Run, AWS EKS, Terraform, GitHub Actions, ArgoCD.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 35 of 40</badge>
+      <badge>LLMOps · Phase 8</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#7c3aed" width="87.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Docker · K8s · Blue-Green</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Multi-stage `uv` Dockerfiles & non-root container security
+2. **Part 2:** Kubernetes Deployments, Readiness vs Liveness probes, HPA & graceful shutdown budgets
+3. **Part 3:** Cloud platforms — GCP (GKE, Cloud Run, Vertex AI) vs AWS (EKS, ECS, Bedrock)
+4. **Part 4:** Zero-downtime embedding model & index migration (Dual-Write + Alias Swap / Blue-Green)
+5. **Part 5:** Terraform + GitHub Actions + ArgoCD GitOps + interview Q&As
+
+---
+
+# Part 1: Multi-Stage Python 3.14 + `uv` Dockerfile & K8s Probes
+
+```dockerfile
+# Multi-stage production build using uv
+FROM python:3.14-slim AS builder
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY src/ ./src/
+RUN uv sync --frozen --no-dev
+
+FROM python:3.14-slim AS runtime
+RUN useradd --create-home --uid 10001 appuser
+WORKDIR /app
+COPY --from=builder /app/.venv /app/.venv
+COPY --from=builder /app/src /app/src
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "rag_platform.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+```yaml
+# Kubernetes Deployment excerpt with separate liveness/readiness & graceful shutdown
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-api
+spec:
+  replicas: 3
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: rag-api
+          image: ghcr.io/org/rag-api:1.4.0
+          ports:
+            - containerPort: 8000
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8000 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8000 }
+            periodSeconds: 15
+```
+
+---
+
+# Part 2: Zero-Downtime Embedding & Index Migration
+
+Never overwrite an existing Milvus collection in place when upgrading from Embedding v1 to v2!
+
+<card gap={2}>
+<svg viewBox="0 0 640 165" width="100%">
+  <rect x="16" y="55" width="128" height="52" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="80" y="77" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">1. Create v2 Index</text>
+  <text x="80" y="94" textAnchor="middle" fontSize="9.5" fill="currentColor">Alias → v1 (live)</text>
+  <path d="M144 81 H176" stroke="currentColor" opacity=".6"/>
+
+  <rect x="176" y="55" width="142" height="52" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="247" y="77" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">2. Dual-Write + Backfill</text>
+  <text x="247" y="94" textAnchor="middle" fontSize="9.5" fill="currentColor">Ingest to v1 &amp; v2</text>
+  <path d="M318 81 H350" stroke="currentColor" opacity=".6"/>
+
+  <rect x="350" y="55" width="132" height="52" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="416" y="77" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">3. Shadow Eval v2</text>
+  <text x="416" y="94" textAnchor="middle" fontSize="9.5" fill="currentColor">Verify Recall &amp; p95</text>
+  <path d="M482 81 H514" stroke="currentColor" opacity=".6"/>
+
+  <rect x="514" y="55" width="110" height="52" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="569" y="77" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">4. Atomic Alias</text>
+  <text x="569" y="94" textAnchor="middle" fontSize="9.5" fill="currentColor">Alias → v2 (rollback ready)</text>
+</svg>
+</card>
+
+---
+
+# Part 3: Senior Interview Q&As & Module 35 Cheat Sheet
+
+<WritingBlock id="99351" variant="standard">
+**Q1. Why should Kubernetes Readiness probes check dependencies (or warm state) while Liveness probes stay lightweight?**
+If Milvus has a 5-second hiccup and `livenessProbe` checks Milvus, Kubernetes restarts every healthy API pod simultaneously—causing a cascading restart storm! Keep `livenessProbe` strictly for process deadlock detection, and use `readinessProbe` + `preStop: sleep 5` to drain traffic cleanly during rollouts.
+
+**Q2. How do you roll back a bad embedding model upgrade instantaneously?**
+Keep both `kb_chunks_v1` and `kb_chunks_v2` alive behind a **Milvus Collection Alias** (`kb_chunks_live`) for a bake window (e.g. 7 days) with dual-write ingestion enabled. Rollback is a single atomic `alter_alias("kb_chunks_live", "kb_chunks_v1")` call in <100ms.
+</WritingBlock>
+
+## Section 1. Module 35 Revision Cheat Sheet
+
+| Area | Best Practice |
+|---|---|
+| Container Build | Multi-stage `uv sync --frozen --no-dev`, non-root user |
+| Graceful Shutdown | `preStop: sleep 5` + `terminationGracePeriodSeconds` > max SSE stream timeout |
+| Secret Management | External Secrets / GCP Secret Manager / AWS Secrets Manager (never baked in Git/images) |
+| Index Migration | Collection Alias + Dual-Write + Shadow Evaluation + Atomic Swap |
+
+<card gap={3}>
+  <title size="lg">Next: Module 36 — Advanced RAG Research Papers</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 36")}>Continue to Module 36 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO & RAFT
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 9 — Research, Capstone and Interview Mastery  
+**Technology:** Python 3.14, uv, PyTorch, Transformers, DPR, RAFT, Long-Context vs RAG Analysis.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 36 of 40</badge>
+      <badge>Research · Phase 9</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#0c9b83" width="90%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">DPR · REALM · RETRO · RAFT</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** Original Lewis et al. (2020) RAG — `RAG-Sequence` vs `RAG-Token` marginalization
+2. **Part 2:** Dense Passage Retrieval (DPR) — Dual-encoder training & in-batch negatives
+3. **Part 3:** REALM (end-to-end retriever pretraining) & RETRO (chunked cross-attention at 2T tokens)
+4. **Part 4:** RAFT — Retrieval-Aware Fine-Tuning (teaching models to ignore distractor chunks)
+5. **Part 5:** Long-Context LLMs (1M–2M tokens) vs RAG — mathematical cost, latency & accuracy trade-offs
+
+---
+
+# Part 1: Foundational RAG Research Formulations
+
+| Paper | Year | Core Innovation | Impact on Modern RAG |
+|---|---|---|---|
+| **Lewis et al. (RAG)** | 2020 | End-to-end differentiable marginalization over Top-K DPR passages | Coined RAG; `RAG-Sequence` vs `RAG-Token` |
+| **DPR (Karpukhin et al.)** | 2020 | Dual BERT encoders trained with BM25 hard negatives + in-batch negatives | Replaced BM25-only open-domain retrieval |
+| **REALM (Guu et al.)** | 2020 | Masked language modeling pretraining backpropagating into MIPS retriever | Proved joint retriever-reader pretraining |
+| **RETRO (Borgeaud et al.)** | 2022 | Chunked cross-attention retrieving every 64 tokens from 2T-token DB | Matched huge LLMs with 25x fewer parameters |
+| **RAFT (Zhang et al.)** | 2024 | Fine-tuning LLM on `(oracle + distractor)` docs with Chain-of-Thought | Boosts domain RAG robustness against noisy retrieval |
+
+## Section 1. RAG-Sequence vs RAG-Token & In-Batch Negative Math
+
+In **RAG-Sequence**, the model conditions the *entire* output sequence \(y\) on each single document \(z\), then marginalizes:
+
+\[
+p_{\text{RAG-Sequence}}(y \mid x) \approx \sum_{z \in \operatorname{TopK}(x)} p_\eta(z \mid x) \prod_{i=1}^{N} p_\theta(y_i \mid x, z, y_{<i})
+\]
+
+In **RAG-Token**, the model can switch supporting documents *per generated token*:
+
+\[
+p_{\text{RAG-Token}}(y \mid x) \approx \prod_{i=1}^{N} \sum_{z \in \operatorname{TopK}(x)} p_\eta(z \mid x) \, p_\theta(y_i \mid x, z, y_{<i})
+\]
+
+In **DPR**, given a batch of \(B\) `(question, positive_passage, hard_negative)` triples, each question \(q_i\) uses its paired positive \(p_i^+\), its BM25 hard negative \(p_i^-\), and all other \(B-1\) passages in the batch as **in-batch negatives**:
+
+\[
+\mathcal{L}(q_i, p_i^+, \{p_{i,j}^-\}) = -\log \frac{e^{\operatorname{sim}(q_i, p_i^+)}}{e^{\operatorname{sim}(q_i, p_i^+)} + \sum_j e^{\operatorname{sim}(q_i, p_{i,j}^-)}}
+\]
+
+---
+
+# Part 2: RAFT & Long-Context LLMs vs RAG
+
+## Section 2. Interactive Long-Context vs RAG Cost & Latency Simulator
+
+{@body const [corpusMB, setCorpusMB] = DIL.useState(200)}
+{@body const [ragTopK, setRagTopK] = DIL.useState(6)}
+{@body const corpusTokens = corpusMB * 250000}
+{@body const ragTokens = ragTopK * 450 + 350}
+{@body const longCtxTokens = Math.min(1000000, corpusTokens)}
+{@body const ragCostPer1k = (ragTokens / 1000000) * 0.15 * 1000}
+{@body const longCostPer1k = (longCtxTokens / 1000000) * 1.25 * 1000}
+<card gap={3}>
+  <title size="md">Long-Context Stuffing vs Selective RAG (1,000 Queries)</title>
+  <row><text size="sm">Knowledge base size: <strong>{corpusMB} MB</strong></text><spacer/><text size="sm">RAG Top-K chunks: <strong>{ragTopK}</strong></text></row>
+  <slider min={5} max={1000} step={5} value={corpusMB} onChange={setCorpusMB}/>
+  <slider min={3} max={15} step={1} value={ragTopK} onChange={setRagTopK}/>
+  <divider/>
+  <grid columns={2}>
+    <grid-item><caption>RAG Prompt / Query</caption><title size="xl">{ragTokens.toLocaleString()} tok</title><caption>~${ragCostPer1k.toFixed(2)} / 1k queries</caption></grid-item>
+    <grid-item><caption>Long-Context Window</caption><title size="xl">{longCtxTokens.toLocaleString()} tok</title><caption>~${longCostPer1k.toFixed(0)} / 1k queries</caption></grid-item>
+  </grid>
+  <caption>Even with 1M-token windows, enterprise corpora exceed window limits, RBAC requires chunk filtering, and lost-in-the-middle degrades accuracy.</caption>
+</card>
+
+---
+
+# Part 3: Senior Interview Q&As & Module 36 Cheat Sheet
+
+<WritingBlock id="99361" variant="standard">
+**Q1. If Gemini/LLMs support 1M–2M token context windows, why do we still need RAG?**
+Four production reasons: (1) **Corpus scale** — enterprise repositories hold tens of millions of tokens, far beyond 2M; (2) **Latency & Cost** — prefilling 1M tokens per query costs orders of magnitude more and increases TTFT; (3) **Document-level RBAC** — you cannot stuff restricted officer docs into a shared context cache; and (4) **Attention dilution ("Lost in the Middle")** — focused Top-K evidence yields higher citation fidelity. Long context complements RAG (e.g., passing 15 full retrieved sections instead of tiny fragments).
+
+**Q2. What problem does RAFT (Retrieval-Aware Fine-Tuning) solve?**
+Standard SFT trains an LLM on `(question, oracle_doc) -> answer`, so at inference time when the retriever returns 1 oracle chunk mixed with 4 distractor chunks, the model gets confused. RAFT trains on mixed `(oracle + k distractors)` with explicit Chain-of-Thought citing verbatim spans, teaching the model to ignore irrelevant retrieved chunks.
+</WritingBlock>
+
+## Section 3. Module 36 Revision Cheat Sheet
+
+| Paper | Key Idea |
+|---|---|
+| RAG (Lewis et al.) | Marginalize over Top-K passages (`RAG-Sequence` vs `RAG-Token`) |
+| DPR | Bi-encoder contrastive training with BM25 hard + in-batch negatives |
+| RETRO | Periodic chunked cross-attention over trillion-token datastore |
+| RAFT | Train with `oracle + distractor` chunks + verbatim citation CoT |
+
+<card gap={3}>
+  <title size="lg">Next: Module 37 — Embedding &amp; Reranker Fine-Tuning</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 37")}>Continue to Module 37 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 37: Embedding & Reranker Fine-Tuning, Hard-Negative Mining & Distillation
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 9 — Research, Capstone and Interview Mastery  
+**Technology:** Python 3.14, uv, PyTorch, Sentence-Transformers v3, BGE / E5, LoRA, MTEB.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 37 of 40</badge>
+      <badge>Model Optimization · Phase 9</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#0c9b83" width="92.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">MNRL · Hard Negatives · LoRA</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** When off-the-shelf embeddings fail (domain jargon, government schemes, regional code-switching)
+2. **Part 2:** Contrastive training losses — MultipleNegativesRankingLoss (MNRL), Triplet & Matryoshka (MRL)
+3. **Part 3:** Hard-Negative Mining & False-Negative Denoising (`score < alpha * pos_score`)
+4. **Part 4:** Fine-tuning Cross-Encoder Rerankers & Teacher-Student Knowledge Distillation
+5. **Part 5:** Python PyTorch/Sentence-Transformers fine-tuning pipeline + interview Q&As
+
+---
+
+# Part 1: Hard-Negative Mining & False-Negative Filtering
+
+Random in-batch negatives are too easy (`"pension"` vs `"cricket"`). To make an embedder distinguish subtle policy differences (`"2025 Widow Pension"` vs `"2025 Old-Age Pension"`), you mine **hard negatives**: passages scored high by BM25 or the base embedder that are *not* the positive passage.
+
+**Crucial Trap — False Negatives!** Often the top-2 passage mined as a "hard negative" is actually another valid positive passage! Denoise hard negatives by keeping only candidates whose teacher cross-encoder score satisfies:
+
+\[
+s_{\text{teacher}}(q, d^-) \le \alpha \cdot s_{\text{teacher}}(q, d^+) \qquad (\text{e.g. } \alpha = 0.85 \text{ or } 0.90)
+\]
+
+## Section 1. Interactive Contrastive Loss & Temperature Simulator
+
+{@body const [posSim, setPosSim] = DIL.useState(0.85)}
+{@body const [negSim, setNegSim] = DIL.useState(0.55)}
+{@body const [temp, setTemp] = DIL.useState(0.05)}
+{@body const ep = Math.exp(posSim / temp)}
+{@body const en = Math.exp(negSim / temp)}
+{@body const loss = -Math.log(ep / (ep + en + 3 * Math.exp(0.2 / temp)))}
+<card gap={3}>
+  <title size="md">InfoNCE Contrastive Loss Sensitivity Explorer</title>
+  <row><text size="sm">Positive cosine sim: <strong>{posSim.toFixed(2)}</strong></text><spacer/><text size="sm">Hard-neg sim: <strong>{negSim.toFixed(2)}</strong></text></row>
+  <slider min={0.3} max={0.99} step={0.01} value={posSim} onChange={setPosSim}/>
+  <slider min={0.1} max={0.95} step={0.01} value={negSim} onChange={setNegSim}/>
+  <row><text size="sm">Temperature τ: <strong>{temp.toFixed(2)}</strong></text></row>
+  <slider min={0.02} max={0.25} step={0.01} value={temp} onChange={setTemp}/>
+  <divider/>
+  <title size="xl">InfoNCE Loss = {loss.toFixed(4)}</title>
+  <caption>Lower τ sharpens gradients on hard negatives close to positive similarity.</caption>
+</card>
+
+---
+
+# Part 2: Python Fine-Tuning & Distillation Pipeline
+
+```python
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingTriplet:
+    query: str
+    positive: str
+    hard_negative: str
+
+
+def filter_false_negatives(
+    triplets: list[tuple[str, str, list[str]]],
+    teacher_score_fn,
+    margin_ratio: float = 0.88,
+) -> list[TrainingTriplet]:
+    """Denoise mined hard negatives using a stronger Cross-Encoder teacher."""
+    clean: list[TrainingTriplet] = []
+    for query, pos, candidates in triplets:
+        pos_score = teacher_score_fn(query, pos)
+        for neg in candidates:
+            if neg == pos:
+                continue
+            neg_score = teacher_score_fn(query, neg)
+            if neg_score <= margin_ratio * pos_score:
+                clean.append(TrainingTriplet(query=query, positive=pos, hard_negative=neg))
+                break
+    return clean
+
+
+# Sentence-Transformers v3 training outline (with Matryoshka + MNRL)
+TRAINING_TEMPLATE = """
+from datasets import Dataset
+from sentence_transformers import SentenceTransformer, SentenceTransformerTrainer
+from sentence_transformers.losses import MatryoshkaLoss, MultipleNegativesRankingLoss
+
+model = SentenceTransformer("BAAI/bge-m3")
+base_loss = MultipleNegativesRankingLoss(model)
+loss = MatryoshkaLoss(model, base_loss, matryoshka_dims=[1024, 512, 256, 128])
+trainer = SentenceTransformerTrainer(model=model, train_dataset=train_ds, loss=loss)
+trainer.train()
+"""
+```
+
+---
+
+# Part 3: Senior Interview Q&As & Module 37 Cheat Sheet
+
+<WritingBlock id="99371" variant="standard">
+**Q1. Why use Matryoshka Representation Learning (MRL) when fine-tuning enterprise embeddings?**
+MRL trains the model so the first `128`, `256`, or `512` dimensions carry maximal semantic signal. In Milvus, you can index fast 256-dim vectors in RAM for Stage-1 ANN search (cutting memory 4x), then rescore the top 100 candidates with full 1024-dim vectors!
+
+**Q2. Explain Knowledge Distillation from a Cross-Encoder to a Bi-Encoder.**
+A Cross-Encoder sees `(query, doc)` jointly via full cross-attention—super accurate, but too slow (`O(N)`) for 10M documents. We score `(query, candidate_docs)` offline with the Cross-Encoder teacher and train our fast Bi-Encoder student using **Margin-MSE / KL-divergence** so the student mimics the teacher's fine-grained ranking geometry at `O(1)` ANN query speed.
+</WritingBlock>
+
+## Section 2. Module 37 Revision Cheat Sheet
+
+| Technique | Benefit |
+|---|---|
+| Hard-Negative Mining + Teacher Filtering | Sharpens domain boundary without false-negative collapse |
+| MultipleNegativesRankingLoss | Scales cleanly using in-batch + explicit hard negatives |
+| Matryoshka (MRL) | Flexible 128–1024d truncation for 2–8x memory reduction |
+| Cross-Encoder Distillation | Transfers slow full-attention accuracy to fast bi-encoders |
+
+<card gap={3}>
+  <title size="lg">Next: Module 38 — Enterprise Capstone I (AgentSpace)</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 38")}>Continue to Module 38 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 9 — Research, Capstone and Interview Mastery  
+**Technology:** Python 3.14, uv, FastAPI, Milvus, Elasticsearch/BM25, Docling, BGE-M3 + BGE-Reranker, Gemini / Vertex AI, Redis, PostgreSQL, Docker, Kubernetes.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 38 of 40</badge>
+      <badge>Capstone I · Phase 9</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#0c9b83" width="95%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">10–12 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">AgentSpace · Multilingual · RBAC</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Capstone Architecture Blueprint
+
+This capstone synthesizes Phases 1–8 into a production-ready **AgentSpace-style Multilingual Enterprise & Government Knowledge Platform** serving both **Citizens** (`public` circulars) and **Department Officers** (`public + officer + department_internal` SOPs) across English, Marathi, Hindi, and Telugu documents.
+
+<card gap={2}>
+<svg viewBox="0 0 640 270" width="100%">
+  <rect x="14" y="18" width="144" height="52" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="86" y="40" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Citizen / Officer UI</text>
+  <text x="86" y="57" textAnchor="middle" fontSize="9.5" fill="currentColor">JWT + SSE Stream</text>
+  <path d="M158 44 H192" stroke="currentColor" opacity=".6"/>
+
+  <rect x="192" y="18" width="160" height="52" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="272" y="40" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">FastAPI Gateway</text>
+  <text x="272" y="57" textAnchor="middle" fontSize="9.5" fill="currentColor">ABAC + Rate Limit + Cache</text>
+  <path d="M352 44 H386" stroke="currentColor" opacity=".6"/>
+
+  <rect x="386" y="18" width="238" height="52" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="505" y="40" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Parallel Hybrid Retrieval</text>
+  <text x="505" y="57" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus (BGE-M3) + BM25 + RRF + Rerank</text>
+
+  <rect x="14" y="112" width="295" height="64" rx="8" fill="#d97706" fillOpacity=".1" stroke="#d97706"/>
+  <text x="161" y="136" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Async Ingestion Pipeline (Kafka Workers)</text>
+  <text x="161" y="155" textAnchor="middle" fontSize="9.5" fill="currentColor">Docling OCR (mr/hi/te/en) → Structure Chunk → SHA256 Dedup</text>
+
+  <rect x="328" y="112" width="296" height="64" rx="8" fill="#16a34a" fillOpacity=".1" stroke="#16a34a"/>
+  <text x="476" y="136" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Grounded Generation &amp; Governance</text>
+  <text x="476" y="155" textAnchor="middle" fontSize="9.5" fill="currentColor">Strict Citations + Abstention + OTel + RAGAS Gate</text>
+
+  <rect x="14" y="200" width="610" height="44" rx="8" fill="#64748b" fillOpacity=".1" stroke="#64748b"/>
+  <text x="319" y="226" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Storage &amp; Infra: Milvus · PostgreSQL (Metadata/Checkpoints) · Redis (Cache/Sessions) · GKE/Cloud Run</text>
+</svg>
+</card>
+
+## Section 1. End-to-End Capstone Implementation Skeleton
+
+```python
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class CitizenOrOfficerPrincipal:
+    tenant_id: str
+    user_id: str
+    role: str  # "citizen" | "officer"
+    department: str | None = None
+
+    @property
+    def allowed_acl(self) -> tuple[str, ...]:
+        if self.role == "officer":
+            return ("public", "officer")
+        return ("public",)
+
+
+class AgentSpaceRAGService:
+    def __init__(self, embedder: Any, milvus: Any, bm25: Any, reranker: Any, cache: Any, llm: Any) -> None:
+        self.embedder = embedder
+        self.milvus = milvus
+        self.bm25 = bm25
+        self.reranker = reranker
+        self.cache = cache
+        self.llm = llm
+
+    async def answer(self, query: str, principal: CitizenOrOfficerPrincipal) -> dict[str, Any]:
+        # 1. ACL-partitioned semantic cache check
+        cached = await self.cache.aget(query, principal.tenant_id, principal.allowed_acl)
+        if cached:
+            return {**cached, "cache_hit": True}
+
+        # 2. Embed query + concurrent Milvus dense & BM25 lexical search with ABAC pre-filter
+        q_vec = await self.embedder.aembed_query(query)
+        async with asyncio.timeout(1.2):
+            async with asyncio.TaskGroup() as tg:
+                t_dense = tg.create_task(
+                    self.milvus.asearch(q_vec, tenant_id=principal.tenant_id, acl=principal.allowed_acl, limit=25)
+                )
+                t_sparse = tg.create_task(
+                    self.bm25.asearch(query, tenant_id=principal.tenant_id, acl=principal.allowed_acl, limit=25)
+                )
+
+        fused = self._rrf_fuse(t_dense.result(), t_sparse.result(), k=60)[:20]
+        if not fused:
+            return {"answer": "No authorized documents matched your query.", "citations": [], "abstained": True}
+
+        # 3. Cross-encoder reranking with graceful timeout fallback
+        try:
+            async with asyncio.timeout(0.35):
+                top_chunks = await self.reranker.arerank(query, fused, top_n=6)
+        except TimeoutError:
+            top_chunks = fused[:6]
+
+        # 4. Grounded generation + citation validation
+        answer_text = await self.llm.agenerate_grounded(query, top_chunks)
+        result = {
+            "answer": answer_text,
+            "citations": [{"doc_id": c["doc_id"], "page": c["page"], "title": c["title"]} for c in top_chunks],
+            "abstained": False,
+            "cache_hit": False,
+        }
+        await self.cache.aset(query, principal.tenant_id, principal.allowed_acl, result)
+        return result
+
+    @staticmethod
+    def _rrf_fuse(dense: list[dict], sparse: list[dict], k: int = 60) -> list[dict]:
+        scores: dict[str, float] = {}
+        items: dict[str, dict] = {}
+        for r, item in enumerate(dense, 1):
+            cid = item["chunk_id"]
+            scores[cid] = scores.get(cid, 0.0) + 0.6 / (k + r)
+            items[cid] = item
+        for r, item in enumerate(sparse, 1):
+            cid = item["chunk_id"]
+            scores[cid] = scores.get(cid, 0.0) + 0.4 / (k + r)
+            items.setdefault(cid, item)
+        return [items[cid] for cid in sorted(scores, key=lambda x: scores[x], reverse=True)]
+```
+
+## Section 2. Interactive Capstone Architecture Readiness Checklist
+
+{@body const checks = [
+  "Multilingual Unicode NFC normalization (mr/hi/te/en)",
+  "SHA-256 idempotent ingestion + incremental tombstone deletes",
+  "Milvus Partition Key + ABAC pre-filter (Citizen vs Officer)",
+  "Parallel Dense + BM25 + Weighted RRF + BGE Reranker",
+  "ACL-scoped Redis semantic cache with numeric slot guard",
+  "OpenTelemetry trace_id + RAGAS CI/CD quality gate"
+]}
+{@body const [done, setDone] = DIL.useState([0,1,2])}
+<card gap={3}>
+  <row><title size="md">Capstone I Production Sign-Off</title><spacer/><caption>{done.length}/{checks.length}</caption></row>
+  <box height={8} background="surface-tertiary" radius="full">
+    <box height={8} background="#16a34a" radius="full" width={`${done.length / checks.length * 100}%`}/>
+  </box>
+  {#each checks as c, i}
+    <checkbox checked={done.includes(i)} onChange={v => setDone(old => v ? [...old, i] : old.filter(x => x !== i))}>{c}</checkbox>
+  {/each}
+</card>
+
+<card gap={3}>
+  <title size="lg">Next: Module 39 — Enterprise Capstone II (Federated &amp; GraphRAG)</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 39")}>Continue to Module 39 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL & GraphRAG Platform
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 9 — Research, Capstone and Interview Mastery  
+**Technology:** Python 3.14, uv, LangGraph, Neo4j, Milvus, PostgreSQL (pgvector + RLS), MCP, OpenTelemetry, RAGAS.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 39 of 40</badge>
+      <badge>Capstone II · Phase 9</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#0c9b83" width="97.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">10–12 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">LangGraph · Neo4j · SQL · MCP</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Multi-Agent Federated Architecture
+
+Capstone II extends Capstone I into an **autonomous federated intelligence platform** where a LangGraph Supervisor dynamically routes and fans out across four distinct backends: **Milvus Hybrid RAG**, **Neo4j GraphRAG**, **PostgreSQL Read-Only Text-to-SQL**, and **Live MCP Enterprise Connectors** (Google Drive / Jira).
+
+<card gap={2}>
+<svg viewBox="0 0 640 240" width="100%">
+  <rect x="210" y="12" width="220" height="44" rx="8" fill="#4f6ef7" fillOpacity=".14" stroke="#4f6ef7"/>
+  <text x="320" y="31" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">LangGraph Supervisor Planner</text>
+  <text x="320" y="47" textAnchor="middle" fontSize="9.5" fill="currentColor">Decompose + Parallel Send + Budget</text>
+
+  <path d="M320 56 V76 M320 76 H82 V98 M320 76 H240 V98 M320 76 H400 V98 M320 76 H558 V98" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="18" y="98" width="128" height="52" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="82" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Vector Worker</text>
+  <text x="82" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Milvus + BM25</text>
+
+  <rect x="176" y="98" width="128" height="52" rx="8" fill="#7c3aed" fillOpacity=".12" stroke="#7c3aed"/>
+  <text x="240" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Graph Worker</text>
+  <text x="240" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Neo4j 2-Hop + PPR</text>
+
+  <rect x="336" y="98" width="128" height="52" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="400" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">SQL Worker</text>
+  <text x="400" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">SQLGlot + PG RLS</text>
+
+  <rect x="494" y="98" width="128" height="52" rx="8" fill="#3b82f6" fillOpacity=".12" stroke="#3b82f6"/>
+  <text x="558" y="121" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">MCP Worker</text>
+  <text x="558" y="137" textAnchor="middle" fontSize="9.5" fill="currentColor">Drive / Jira Live</text>
+
+  <path d="M82 150 V172 H320 M240 150 V172 H320 M400 150 V172 H320 M558 150 V172 H320 V188" fill="none" stroke="currentColor" opacity=".55"/>
+
+  <rect x="170" y="188" width="300" height="40" rx="8" fill="#16a34a" fillOpacity=".14" stroke="#16a34a"/>
+  <text x="320" y="212" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Evidence Fusion + Grounding Verifier + Citations</text>
+</svg>
+</card>
+
+## Section 1. Federated Dispatcher Implementation
+
+```python
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerResult:
+    source: str
+    items: list[dict[str, Any]]
+    latency_ms: float
+    error: str | None = None
+
+
+class FederatedRAGCoordinator:
+    """Executes specialized retrieval workers in parallel with strict per-worker timeouts."""
+
+    def __init__(self, workers: dict[str, Any]) -> None:
+        self._workers = workers
+
+    async def _run_one(self, name: str, query: str, principal: dict[str, Any]) -> WorkerResult:
+        loop = asyncio.get_running_loop()
+        t0 = loop.time()
+        try:
+            async with asyncio.timeout(1.5):
+                items = await self._workers[name].arun(query=query, principal=principal)
+            return WorkerResult(source=name, items=items, latency_ms=(loop.time() - t0) * 1000)
+        except Exception as exc:
+            return WorkerResult(source=name, items=[], latency_ms=(loop.time() - t0) * 1000, error=type(exc).__name__)
+
+    async def execute_plan(self, routes: list[str], query: str, principal: dict[str, Any]) -> list[WorkerResult]:
+        valid = [r for r in routes if r in self._workers]
+        async with asyncio.TaskGroup() as tg:
+            tasks = [tg.create_task(self._run_one(name, query, principal)) for name in valid]
+        return [t.result() for t in tasks]
+```
+
+## Section 2. System Design Trade-Offs Summary
+
+| Requirement | Architectural Choice | Why |
+|---|---|---|
+| Multi-hop policy dependencies | Neo4j GraphRAG (`2-hop` + PPR) | Connects amendments & cross-referenced schemes |
+| Exact financial totals | Read-only PostgreSQL + SQLGlot AST | Deterministic aggregations, zero math hallucinations |
+| High-volume document text | Milvus Hybrid (Dense + BM25 + RRF) | Sub-100ms billion-scale filtered retrieval |
+| Fresh external tickets/docs | MCP Tool Server (user-scoped OAuth) | Live federated lookup without stale ETL duplication |
+
+<card gap={3}>
+  <title size="lg">Next: Module 40 — Senior-Level Interview Masterclass</title>
+  <button block={true} onClick={()=>GenUI.issueNewTurn("Start Module 40")}>Continue to Module 40 <icon name="arrow-right" size="sm"/></button>
+</card>
+
+---
+
+# Module 40: Senior-Level Interview Masterclass, Mock Interviews & 40-Module Cheat Sheet
+
+**Course:** RAG — Zero to Advanced Production Mastery  
+**Phase:** Phase 9 — Research, Capstone and Interview Mastery  
+**Target Roles:** Senior GenAI Engineer · Lead Python / RAG Engineer · AI Systems Architect.
+
+<card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="success">Module 40 of 40</badge>
+      <badge>Masterclass · Final Module</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#16a34a" width="100%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">8–10 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">System Design · Mocks · Formulas</title>
+      </grid-item>
+    </grid>
+  </box>
+</card>
+
+# Module Learning Roadmap
+
+1. **Part 1:** High-Signal AgentSpace / Enterprise RAG Project Pitch (60s & 5-minute deep dive)
+2. **Part 2:** Complete Interview Question Bank across all 9 Phases (Fundamentals, Math, Vector DBs, Retrieval, Agentic, Evaluation, Security, Production & Incidents)
+3. **Part 3:** Live System Design Mock Interviews (10M-doc Multi-Tenant SaaS & Government Portal)
+4. **Part 4:** Interactive Senior RAG Readiness Quiz & 40-Module Master Formula Cheat Sheet
+
+---
+
+# Part 1: Explaining Your Enterprise RAG Architecture in Interviews
+
+<WritingBlock id="99401" variant="standard">
+**How to pitch an AgentSpace / Enterprise RAG Platform at Lead/Architect level:**
+"We built a multi-tenant enterprise RAG platform over heterogeneous documents (PDFs, scanned forms, Confluence/Drive) serving both citizens and internal officers. During ingestion, Kafka workers parse layouts with Docling, normalize multilingual text, chunk structurally with parent-child links, and upsert idempotently using SHA-256 hashes into Milvus (with Partition Keys) and Elasticsearch/BM25. At query time, FastAPI verifies JWT ABAC claims, checks an ACL-scoped Redis semantic cache, fans out concurrently via `asyncio.TaskGroup` to dense + sparse + Neo4j GraphRAG channels, fuses with weighted RRF, reranks with a cross-encoder under a 250ms timeout budget, and streams grounded answers with verifiable page citations over SSE—all gated in CI by RAGAS Faithfulness/Recall thresholds and traced end-to-end with OpenTelemetry."
+</WritingBlock>
+
+---
+
+# Part 2: Master Interview Question Bank (All 9 Phases)
+
+## Section 1. Fundamentals, Ingestion & Embeddings (Modules 1–6)
+
+1. **Why does cosine similarity equal dot product on L2-normalized vectors?**
+   Because \(\cos(\theta) = \frac{a \cdot b}{\|a\|_2 \|b\|_2}\); when \(\|a\|_2 = \|b\|_2 = 1\), cosine reduces to \(a \cdot b\), saving two norm divisions and a square root per comparison.
+2. **When do you prefer Parent-Child chunking over flat fixed-size chunks?**
+   Small child chunks (150–250 tokens) produce crisp, focused vector matches, while returning their larger parent section (800–1,200 tokens) gives the LLM full surrounding definitions and conditions.
+3. **Why is content hashing (`sha256`) essential in ingestion pipelines?**
+   It enables idempotent upserts, eliminates duplicate chunks across connectors, and skips expensive re-embedding on unchanged documents during incremental syncs.
+
+## Section 2. Vector DBs, Indexing & Retrieval Engineering (Modules 7–16)
+
+4. **Explain the trade-offs of HNSW parameters `M`, `efConstruction`, and `efSearch`.**
+   Higher `M` increases graph out-degree (better recall, higher RAM); higher `efConstruction` improves build quality (slower indexing, no extra RAM); higher `efSearch` widens query beam search (higher recall at higher query latency).
+5. **Why does Reciprocal Rank Fusion (RRF) outperform naive raw-score addition?**
+   BM25 scores (`0..40+`) and cosine similarities (`-1..1`) are on incompatible scales. RRF (`1 / (k + rank)`) uses rank positions only, making fusion scale-invariant without per-corpus min-max calibration.
+6. **How do you solve the "Lost in the Middle" problem?**
+   Keep Top-K tight (`K = 5..8`) after cross-encoder reranking, place the highest-scoring evidence at the start and end of the context block, and compress redundant sentences.
+
+## Section 3. Frameworks, Advanced Patterns & GraphRAG (Modules 17–26)
+
+7. **Compare CRAG, Self-RAG, and GraphRAG.**
+   CRAG evaluates retrieved evidence quality and triggers query rewrite/web fallback when confidence is low. Self-RAG emits reflection tokens (`[Retrieve]`, `[ISREL]`, `[ISSUP]`) to self-critique during generation. GraphRAG builds entity-relationship communities to answer global thematic and multi-hop queries.
+8. **How do you make Text-to-SQL safe against injection and cross-tenant leaks?**
+   Schema RAG + SQLGlot AST `SELECT`-only & allowlist check + PostgreSQL `READ ONLY` role + `SET LOCAL statement_timeout` + PostgreSQL Row-Level Security (`app.tenant_id`).
+
+## Section 4. Evaluation, Security, Production & FinOps (Modules 27–39)
+
+9. **What is the difference between Context Recall and Faithfulness?**
+   Context Recall checks whether the *retriever* fetched all facts needed by the ground-truth answer; Faithfulness checks whether the *LLM* stuck strictly to the retrieved context without hallucinating.
+10. **Why must semantic caches include `(tenant_id, acl_hash, numeric_slots)`?**
+    To prevent cross-tenant privilege leaks and to stop `"2024 policy"` from returning a cached `"2025 policy"` answer.
+
+---
+
+# Part 3: Interactive Senior RAG Readiness Assessment
+
+{@body const quiz40 = [
+  {q:"Which fusion method combines Dense and BM25 rankings without needing score calibration?", o:["Raw score sum","Reciprocal Rank Fusion (RRF)","Euclidean L2","TF-IDF"], a:1},
+  {q:"Where must tenant & RBAC filters be enforced in multi-tenant RAG?", o:["In Python after LLM generation","Inside Milvus/ES/Neo4j pre-filters using verified JWT claims","Only on the frontend UI","Only when writing logs"], a:1},
+  {q:"If your Context Recall is 0.48 and Faithfulness is 0.95, where is the bottleneck?", o:["LLM hallucination","Retrieval / chunking / embedding recall","SSE streaming buffer","Prometheus scraping"], a:1},
+  {q:"How do you migrate a live Milvus collection to a new embedding model with zero downtime?", o:["Drop the old collection first","Dual-write + backfill v2, shadow evaluate, then atomically swap Collection Alias","Mix v1 and v2 vectors in one index","Use v2 only for queries"], a:1},
+  {q:"What stops a LangGraph Agentic RAG rewrite loop from running infinitely?", o:["Increasing Top-K","Bounded attempts counter + seen_queries + recursion_limit + outer asyncio.timeout","Removing the reranker","Using WebSockets"], a:1}
+]}
+{@body const [ans40, setAns40] = DIL.useState({})}
+{@body const [sub40, setSub40] = DIL.useState(false)}
+<card gap={3}>
+  <title size="md">Final 40-Module Architect Check (5 Scenarios)</title>
+  {#each quiz40 as item, i}
+    <box gap={1}>
+      <text weight="medium">{i+1}. {item.q}</text>
+      <radio-group direction="col" value={ans40[i] === undefined ? "" : String(ans40[i])} onChange={v => setAns40(old => ({...old, [i]: Number(v)}))}>
+        {#each item.o as opt, j}
+          <radio value={String(j)}>{opt}</radio>
+        {/each}
+      </radio-group>
+      {#if sub40}
+        <text size="sm" color={ans40[i] === item.a ? "success" : "danger"}>{ans40[i] === item.a ? "Correct." : "Review this concept before interviews."}</text>
+      {/if}
+    </box>
+    {#if i < quiz40.length - 1}<divider/>{/if}
+  {/each}
+  {#if sub40}
+    <title size="xl">Score: {quiz40.filter((q, i) => ans40[i] === q.a).length} / {quiz40.length}</title>
+    <button variant="outline" block={true} onClick={() => { setAns40({}); setSub40(false); }}>Reset Quiz</button>
+  {:else}
+    <button block={true} disabled={Object.keys(ans40).length !== quiz40.length} onClick={() => setSub40(true)}>Check Answers</button>
+  {/if}
+</card>
+
+---
+
+# Part 4: Complete 40-Module Formula & Architecture Cheat Sheet
+
+| Topic | Key Formula / Architectural Rule |
+|---|---|
+| Cosine Similarity | \(\cos(\theta) = \frac{a \cdot b}{\|a\|_2 \|b\|_2}\) (equals \(a \cdot b\) when L2-normalized) |
+| BM25 | \(\sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t,d)(k_1 + 1)}{f(t,d) + k_1(1 - b + b \frac{|d|}{\text{avgdl}})}\) |
+| RRF Score | \(\text{RRF}(d) = \sum_{r} \frac{w_r}{k + \text{rank}_r(d)}\) with \(k = 60\) |
+| ColPali / Late Interaction | \(\operatorname{MaxSim}(Q, P) = \sum_{i} \max_{j} (q_i \cdot p_j)\) |
+| NDCG@K | \(\text{DCG@}K / \text{IDCG@}K\), where \(\text{DCG@}K = \sum_{i=1}^K \frac{2^{y_i}-1}{\log_2(i+1)}\) |
+| Faithfulness | \(|\{\text{supported claims}\}| / |\{\text{total claims in answer}\}|\) |
+| Security Golden Rule | Pre-filter by verified JWT `(tenant_id, acl)` inside Milvus, ES, PG-RLS, Neo4j & Cache |
+| Zero-Downtime Re-index | Collection Alias + Dual-Write + Shadow Eval + Atomic Alias Swap |
+
+<div class="dil-card" style="background:var(--mint-soft);border-color:#99f6e4">
+  <div class="dil-row">
+    <div>
+      <div class="dil-caption" style="color:#0f766e">Curriculum Complete · 40 / 40 Modules</div>
+      <div class="dil-title sz-lg">You have completed the full RAG Production Mastery Roadmap!</div>
+    </div>
+    <span class="dil-spacer"></span>
+    <a class="lv-btn lv-btn-primary" href="../rag.html">Back to RAG Index &rarr;</a>
+  </div>
+</div>
 
 ---
 

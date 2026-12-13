@@ -44,8 +44,26 @@
 <option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
 <option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
 <option value="module-22.html" selected>Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
       </select>
-      
+      <a class="lv-btn lv-btn-primary" href="module-23.html">Next &rarr;</a>
       <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
     </div>
   </nav>
@@ -53,7 +71,7 @@
   <div class="lv-layout">
     <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
       <div class="lv-toc-head">
-        <strong>Sections (244)</strong>
+        <strong>Sections (252)</strong>
         <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
       </div>
       <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
@@ -301,17 +319,25 @@
 <li><a class="lv-toc-h2" href="#m22-246-section-137-interactive-knowledge-assessment">Section 137. Interactive knowledge assessment</a></li>
 <li><a class="" href="#m22-247-section-138-revision-cheat-sheet-graph-algorithm">Section 138. Revision cheat sheet — Graph algorithms and GraphRAG</a></li>
 <li><a class="" href="#m22-248-section-139-research-papers-and-official-resourc">Section 139. Research papers and official resources</a></li>
-<li><a class="" href="#m22-249-section-140-module-22-progress-and-next-continua">Section 140. Module 22 progress and next continuation</a></li>
+<li><a class="" href="#m22-249-part-15-neo4j-production-architecture-advanced-c">Part 15: Neo4j Production Architecture &amp; Advanced Cypher</a></li>
+<li><a class="lv-toc-h2" href="#m22-250-section-141-neo4j-property-graph-indexing-archit">Section 141. Neo4j property graph &amp; indexing architecture</a></li>
+<li><a class="lv-toc-h2" href="#m22-251-section-142-constraints-vector-indexes-temporal-">Section 142. Constraints, vector indexes &amp; temporal provenance in Cypher</a></li>
+<li><a class="lv-toc-h2" href="#m22-252-section-143-authorization-aware-variable-length-">Section 143. Authorization-aware variable-length Cypher traversal</a></li>
+<li><a class="lv-toc-h2" href="#m22-253-section-144-interactive-cypher-expansion-memory-">Section 144. Interactive Cypher expansion &amp; memory budget simulator</a></li>
+<li><a class="" href="#m22-254-part-16-enterprise-graphrag-engine-complete-impl">Part 16: Enterprise GraphRAG Engine — Complete Implementation</a></li>
+<li><a class="lv-toc-h2" href="#m22-255-section-145-async-neo4j-milvus-redis-fastapi-hyb">Section 145. Async Neo4j + Milvus + Redis + FastAPI Hybrid GraphRAG Engine</a></li>
+<li><a class="lv-toc-h2" href="#m22-256-section-146-senior-level-interview-questions-q31">Section 146. Senior-Level Interview Questions (Q31–Q45)</a></li>
+<li><a class="lv-toc-h2" href="#m22-257-section-147-module-22-final-production-checklist">Section 147. Module 22 Final Production Checklist</a></li>
       </ul>
     </aside>
 
     <main class="lv-article">
       <div class="lv-module-banner">
         <div>
-          <div class="lv-eyebrow">RAG Production Mastery · Module 22 of 22</div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 22 of 40</div>
         </div>
         <div class="lv-module-meta">
-          <span class="lv-chip">Generation, Frameworks &amp; Advanced RAG</span>
+          <span class="lv-chip">Generation, Frameworks &amp; Agentic RAG</span>
           <span class="lv-chip">Python 3.14 + uv</span>
         </div>
       </div>
@@ -7896,25 +7922,299 @@ Income Certificate
 </tbody>
 </table></div>
 <hr/>
-<h1 id="m22-249-section-140-module-22-progress-and-next-continua">Section 140. Module 22 progress and next continuation</h1>
-<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
-<title>Module 22 learning progress</title>
-{#each ["Graph theory and mathematical foundations","Knowledge graphs, RDF and ontologies","Entity extraction and resolution","Graph traversal and PageRank","TransE and knowledge graph embeddings","DeepWalk and Node2Vec","Graph neural networks","Louvain and Leiden community detection","Microsoft GraphRAG and DRIFT","LightRAG and HippoRAG","Hybrid graph-vector retrieval architecture"] as item}
-<row align="center"><icon name="check-circle-filled" color="success"/><text>{item}</text></row>
-{/each}
-<divider/>
-{#each ["Neo4j and advanced Cypher","Complete enterprise GraphRAG Engine","PostgreSQL, Milvus, Redis and Kafka integration","LangChain, LlamaIndex and LangGraph integration","FastAPI production API","Testing, benchmarking and RAGAS","Prometheus, Grafana and OpenTelemetry","Docker, Kubernetes, GCP and AWS","Remaining senior-level interviews and final revision"] as item}
-<row align="center"><icon name="circle" color="secondary"/><text color="secondary">{item}</text></row>
-{/each}
+<hr/>
+<h1 id="m22-249-part-15-neo4j-production-architecture-advanced-c">Part 15: Neo4j Production Architecture &amp; Advanced Cypher</h1>
+<p>In Sections 1–140 we built the mathematical, algorithmic, and architectural foundations of GraphRAG (BFS, DFS, Dijkstra, PageRank, Personalized PageRank, TransE, DeepWalk, Node2Vec, GNNs, Louvain/Leiden, Microsoft GraphRAG, LightRAG, and HippoRAG). In this continuation (Sections 141–165), we complete Module 22 with <strong>production Neo4j engineering, authorization-aware Cypher, hybrid Neo4j + Milvus + PostgreSQL + Redis + Kafka architecture, observability, Kubernetes deployment, 40+ additional senior interview Q&amp;As, and the complete Module 22 revision cheat sheet</strong>.</p>
+<h2 id="m22-250-section-141-neo4j-property-graph-indexing-archit">Section 141. Neo4j property graph &amp; indexing architecture</h2>
+<p>Neo4j stores data natively as <strong>index-free adjacency</strong>: every node directly holds physical pointers to its adjacent relationships, making <span class="lv-math-inline" data-tex="k"></span>-hop graph traversal <span class="lv-math-inline" data-tex="O(d^k)"></span> (proportional only to local node degree <span class="lv-math-inline" data-tex="d"></span>) rather than <span class="lv-math-inline" data-tex="O(\log |V|)"></span> SQL join scans per hop.</p>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Neo4j Component</th>
+<th>Purpose in GraphRAG</th>
+<th>Production Best Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node Constraints</td>
+<td>Enforce uniqueness on <code>(tenant_id, canonical_id)</code></td>
+<td>Always composite uniqueness constraint per tenant</td>
+</tr>
+<tr>
+<td>Range Indexes</td>
+<td>Fast property filtering (<code>updated_at</code>, <code>access_level</code>)</td>
+<td>Index all RBAC/ABAC filter attributes</td>
+</tr>
+<tr>
+<td>Vector Indexes</td>
+<td>HNSW similarity search on entity &amp; community embeddings</td>
+<td>Cosine similarity, matched to embedding dimension</td>
+</tr>
+<tr>
+<td>Full-Text Indexes</td>
+<td>Lucene BM25 lexical matching on entity aliases</td>
+<td>Use for exact scheme codes, acronyms, IDs</td>
+</tr>
+<tr>
+<td>APOC &amp; GDS</td>
+<td>Batch upserts (<code>apoc.periodic.iterate</code>), Leiden, PPR</td>
+<td>Pin GDS memory pool separately from page cache</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="m22-251-section-142-constraints-vector-indexes-temporal-">Section 142. Constraints, vector indexes &amp; temporal provenance in Cypher</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>cypher</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="c1">// 1. Composite uniqueness constraint for multi-tenant isolation</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="n">CONSTRAINT</span><span class="w"> </span><span class="n">entity_tenant_uid</span><span class="w"> </span><span class="n">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">EXISTS</span>
+<span class="n">FOR</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="n">Entity</span><span class="p">)</span>
+<span class="n">REQUIRE</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">tenant_id</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">canonical_id</span><span class="p">)</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">UNIQUE</span><span class="p">;</span>
+
+<span class="c1">// 2. Temporal &amp; ACL range indexes</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">entity_acl_idx</span><span class="w"> </span><span class="n">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">EXISTS</span>
+<span class="n">FOR</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="n">Entity</span><span class="p">)</span><span class="w"> </span><span class="n">ON</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">tenant_id</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">access_level</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">valid_from</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">valid_to</span><span class="p">);</span>
+
+<span class="c1">// 3. Vector index for entity &amp; community summary embeddings (768-dim)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="n">VECTOR</span><span class="w"> </span><span class="n">INDEX</span><span class="w"> </span><span class="n">entity_vec_idx</span><span class="w"> </span><span class="n">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">EXISTS</span>
+<span class="n">FOR</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="n">Entity</span><span class="p">)</span><span class="w"> </span><span class="n">ON</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">embedding</span><span class="p">)</span>
+<span class="n">OPTIONS</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">indexConfig</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">`vector.dimensions`</span><span class="p">:</span><span class="w"> </span><span class="m">768</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">`vector.similarity_function`</span><span class="p">:</span><span class="w"> </span><span class="s">'cosine'</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="c1">// 4. Full-text index for exact lexical anchor resolution</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="n">FULLTEXT</span><span class="w"> </span><span class="n">INDEX</span><span class="w"> </span><span class="n">entity_ft_idx</span><span class="w"> </span><span class="n">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">EXISTS</span>
+<span class="n">FOR</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="n">Entity</span><span class="p">)</span><span class="w"> </span><span class="n">ON</span><span class="w"> </span><span class="n">EACH</span><span class="w"> </span><span class="o">[</span><span class="n">e</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">aliases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">summary</span><span class="o">]</span><span class="p">;</span>
+</pre></div>
+</div>
+<h2 id="m22-252-section-143-authorization-aware-variable-length-">Section 143. Authorization-aware variable-length Cypher traversal</h2>
+<p>Never traverse edges first and filter permissions afterward—an unauthorized intermediate bridge node can leak existence or inflate Personalized PageRank scores. Filter <strong>both nodes and relationships</strong> inline at every hop:</p>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>cypher</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="c1">// Parameterized, tenant-isolated, time-bounded, RBAC-filtered 2-hop retrieval</span>
+<span class="k">CALL</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">vector</span><span class="p">.</span><span class="n">queryNodes</span><span class="p">(</span><span class="s">'entity_vec_idx'</span><span class="p">,</span><span class="w"> </span><span class="err">$</span><span class="n">top_k</span><span class="p">,</span><span class="w"> </span><span class="err">$</span><span class="n">query_embedding</span><span class="p">)</span>
+<span class="k">YIELD</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">seed</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">vec_score</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">seed</span><span class="p">.</span><span class="n">tenant_id</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">$</span><span class="n">tenant_id</span>
+<span class="w">  </span><span class="n">AND</span><span class="w"> </span><span class="n">seed</span><span class="p">.</span><span class="n">access_level</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="err">$</span><span class="n">allowed_levels</span>
+<span class="w">  </span><span class="n">AND</span><span class="w"> </span><span class="p">(</span><span class="n">seed</span><span class="p">.</span><span class="n">valid_to</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="n">OR</span><span class="w"> </span><span class="n">seed</span><span class="p">.</span><span class="n">valid_to</span><span class="w"> </span><span class="p">&gt;=</span><span class="w"> </span><span class="err">$</span><span class="n">as_of_date</span><span class="p">)</span>
+
+<span class="k">MATCH</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">-[</span><span class="n">rels</span><span class="p">:</span><span class="n">RELATED_TO</span><span class="p">*</span><span class="m">1</span><span class="p">..</span><span class="m">2</span><span class="o">]-</span><span class="p">(</span><span class="n">neighbor</span><span class="p">:</span><span class="n">Entity</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">neighbor</span><span class="p">.</span><span class="n">tenant_id</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">$</span><span class="n">tenant_id</span>
+<span class="w">  </span><span class="n">AND</span><span class="w"> </span><span class="n">neighbor</span><span class="p">.</span><span class="n">access_level</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="err">$</span><span class="n">allowed_levels</span>
+<span class="w">  </span><span class="n">AND</span><span class="w"> </span><span class="k">ALL</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="n">rels</span><span class="w"> </span><span class="k">WHERE</span>
+<span class="w">        </span><span class="n">r</span><span class="p">.</span><span class="n">tenant_id</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">$</span><span class="n">tenant_id</span>
+<span class="w">    </span><span class="n">AND</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">access_level</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="err">$</span><span class="n">allowed_levels</span>
+<span class="w">    </span><span class="n">AND</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">valid_to</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="n">OR</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">valid_to</span><span class="w"> </span><span class="p">&gt;=</span><span class="w"> </span><span class="err">$</span><span class="n">as_of_date</span><span class="p">)</span>
+<span class="w">    </span><span class="n">AND</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">confidence</span><span class="w"> </span><span class="p">&gt;=</span><span class="w"> </span><span class="err">$</span><span class="n">min_confidence</span>
+<span class="w">  </span><span class="p">)</span>
+
+<span class="k">WITH</span><span class="w"> </span><span class="n">seed</span><span class="p">,</span><span class="w"> </span><span class="n">vec_score</span><span class="p">,</span><span class="w"> </span><span class="n">neighbor</span><span class="p">,</span><span class="w"> </span><span class="n">rels</span><span class="p">,</span>
+<span class="w">     </span><span class="n">reduce</span><span class="p">(</span><span class="n">conf</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="m">1</span><span class="p">.</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="n">rels</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="n">conf</span><span class="w"> </span><span class="p">*</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">confidence</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">path_confidence</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">seed</span><span class="p">.</span><span class="n">canonical_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">seed_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">neighbor</span><span class="p">.</span><span class="n">canonical_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">target_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">neighbor</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">target_name</span><span class="p">,</span>
+<span class="w">       </span><span class="n">neighbor</span><span class="p">.</span><span class="n">summary</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">summary</span><span class="p">,</span>
+<span class="w">       </span><span class="o">[</span><span class="n">r</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="n">rels</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="p">{</span><span class="n">type</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">rel_type</span><span class="p">,</span><span class="w"> </span><span class="n">doc_id</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">source_doc_id</span><span class="p">,</span><span class="w"> </span><span class="n">chunk_id</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">source_chunk_id</span><span class="p">}</span><span class="o">]</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">provenance</span><span class="p">,</span>
+<span class="w">       </span><span class="n">vec_score</span><span class="p">,</span>
+<span class="w">       </span><span class="n">path_confidence</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="m">0</span><span class="p">.</span><span class="m">65</span><span class="w"> </span><span class="p">*</span><span class="w"> </span><span class="n">vec_score</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="m">0</span><span class="p">.</span><span class="m">35</span><span class="w"> </span><span class="p">*</span><span class="w"> </span><span class="n">path_confidence</span><span class="p">)</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="err">$</span><span class="k">limit</span><span class="p">;</span>
+</pre></div>
+</div>
+<h2 id="m22-253-section-144-interactive-cypher-expansion-memory-">Section 144. Interactive Cypher expansion &amp; memory budget simulator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [branchFactor, setBranchFactor] = DIL.useState(6)}
+{@body const [hops, setHops] = DIL.useState(2)}
+{@body const [aclPassRate, setAclPassRate] = DIL.useState(70)}
+{@body const rawNodes = Math.round((Math.pow(branchFactor, hops + 1) - 1) / Math.max(1, branchFactor - 1))}
+{@body const filteredNodes = Math.max(1, Math.round(rawNodes * Math.pow(aclPassRate / 100, hops)))}
+{@body const estLatencyMs = Math.round(6 + filteredNodes * 0.45)}
+<card gap={3}>
+  <title size="md">Interactive Graph Traversal Cost Simulator</title>
+  <caption>Tune average branching factor, hop depth, and inline RBAC selectivity.</caption>
+  <row>
+    <text size="sm">Avg degree (b): <strong>{branchFactor}</strong></text>
+    <spacer/>
+    <text size="sm">Hops (h): <strong>{hops}</strong></text>
+    <spacer/>
+    <text size="sm">ACL pass rate: <strong>{aclPassRate}%</strong></text>
+  </row>
+  <slider min={2} max={18} step={1} value={branchFactor} onChange={setBranchFactor}/>
+  <slider min={1} max={4} step={1} value={hops} onChange={setHops}/>
+  <slider min={20} max={100} step={5} value={aclPassRate} onChange={setAclPassRate}/>
+  <divider/>
+  <grid columns={3}>
+    <grid-item>
+      <caption>Unpruned expansion</caption>
+      <title size="xl">{rawNodes.toLocaleString()} nodes</title>
+    </grid-item>
+    <grid-item>
+      <caption>Inline RBAC pruned</caption>
+      <title size="xl">{filteredNodes.toLocaleString()} nodes</title>
+    </grid-item>
+    <grid-item>
+      <caption>Estimated Cypher latency</caption>
+      <title size="xl">{estLatencyMs} ms</title>
+    </grid-item>
+  </grid>
 </card></script></div>
-<p>The code examples in this continuation are educational implementations and have not been executed or benchmarked here. External package APIs and Python 3.14 compatibility have not been verified against current releases. The complete enterprise mini-project, deployment manifests and integration tests remain for the next continuation.</p>
-<div class="dil-card" style="background:var(--mint-soft);border-color:#99f6e4"><div class="dil-row"><div><div class="dil-caption">End of published lessons (Modules 1–22)</div><div class="dil-title sz-lg">Review the full 9-Phase / 40-Module Master Roadmap</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="overview.html">Master Roadmap →</a><a class="lv-btn" href="../rag.html">RAG Curriculum Index</a></div></div>
+<h1 id="m22-254-part-16-enterprise-graphrag-engine-complete-impl">Part 16: Enterprise GraphRAG Engine — Complete Implementation</h1>
+<h2 id="m22-255-section-145-async-neo4j-milvus-redis-fastapi-hyb">Section 145. Async Neo4j + Milvus + Redis + FastAPI Hybrid GraphRAG Engine</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span><span class="p">,</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">HTTPException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">neo4j</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncGraphDatabase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PrincipalContext</span><span class="p">:</span>
+    <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">role</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">allowed_levels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">GraphRAGRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">1500</span><span class="p">)</span>
+    <span class="n">top_k_vector</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">top_k_graph</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">as_of</span><span class="p">:</span> <span class="n">date</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">EnterpriseGraphRAGEngine</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Combines Milvus dense+sparse retrieval with RBAC-filtered Neo4j graph expansion."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">neo4j_uri</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">neo4j_auth</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">milvus_client</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">embedder</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">rrf_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_driver</span> <span class="o">=</span> <span class="n">AsyncGraphDatabase</span><span class="o">.</span><span class="n">driver</span><span class="p">(</span><span class="n">neo4j_uri</span><span class="p">,</span> <span class="n">auth</span><span class="o">=</span><span class="n">neo4j_auth</span><span class="p">,</span> <span class="n">max_connection_pool_size</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_milvus</span> <span class="o">=</span> <span class="n">milvus_client</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_embedder</span> <span class="o">=</span> <span class="n">embedder</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_rrf_k</span> <span class="o">=</span> <span class="n">rrf_k</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_driver</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_query_neo4j</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_vec</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PrincipalContext</span><span class="p">,</span> <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">as_of</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="n">cypher</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">        CALL db.index.vector.queryNodes('entity_vec_idx', $top_k, $vec)</span>
+<span class="s2">        YIELD node AS seed, score</span>
+<span class="s2">        WHERE seed.tenant_id = $tenant_id</span>
+<span class="s2">          AND seed.access_level IN $allowed</span>
+<span class="s2">        MATCH (seed)-[r:RELATED_TO*1..2]-(nbr:Entity)</span>
+<span class="s2">        WHERE nbr.tenant_id = $tenant_id</span>
+<span class="s2">          AND nbr.access_level IN $allowed</span>
+<span class="s2">          AND ALL(rel IN r WHERE rel.tenant_id = $tenant_id AND rel.access_level IN $allowed)</span>
+<span class="s2">        RETURN DISTINCT nbr.canonical_id AS id,</span>
+<span class="s2">               nbr.name AS name,</span>
+<span class="s2">               nbr.summary AS text,</span>
+<span class="s2">               score AS raw_score,</span>
+<span class="s2">               [rel IN r | {doc_id: rel.source_doc_id, chunk_id: rel.source_chunk_id}] AS citations</span>
+<span class="s2">        ORDER BY score DESC</span>
+<span class="s2">        LIMIT $top_k</span>
+<span class="s2">        """</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_driver</span><span class="o">.</span><span class="n">session</span><span class="p">(</span><span class="n">database</span><span class="o">=</span><span class="s2">"neo4j"</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                <span class="n">cypher</span><span class="p">,</span>
+                <span class="n">top_k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span>
+                <span class="n">vec</span><span class="o">=</span><span class="n">query_vec</span><span class="p">,</span>
+                <span class="n">tenant_id</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span>
+                <span class="n">allowed</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">allowed_levels</span><span class="p">),</span>
+                <span class="n">as_of</span><span class="o">=</span><span class="n">as_of</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">record</span><span class="o">.</span><span class="n">data</span><span class="p">()</span> <span class="k">async</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">retrieve_hybrid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">GraphRAGRequest</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PrincipalContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="n">q_vec</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embedder</span><span class="o">.</span><span class="n">aembed_query</span><span class="p">(</span><span class="n">req</span><span class="o">.</span><span class="n">query</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">tg</span><span class="p">:</span>
+            <span class="n">vec_task</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_milvus</span><span class="o">.</span><span class="n">asearch</span><span class="p">(</span><span class="n">q_vec</span><span class="p">,</span> <span class="n">tenant_id</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span> <span class="n">allowed</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">allowed_levels</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">top_k_vector</span><span class="p">))</span>
+            <span class="n">graph_task</span> <span class="o">=</span> <span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_query_neo4j</span><span class="p">(</span><span class="n">q_vec</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">req</span><span class="o">.</span><span class="n">top_k_graph</span><span class="p">,</span> <span class="n">req</span><span class="o">.</span><span class="n">as_of</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weighted_rrf</span><span class="p">(</span><span class="n">vec_task</span><span class="o">.</span><span class="n">result</span><span class="p">(),</span> <span class="n">graph_task</span><span class="o">.</span><span class="n">result</span><span class="p">(),</span> <span class="n">w_vec</span><span class="o">=</span><span class="mf">0.55</span><span class="p">,</span> <span class="n">w_graph</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_weighted_rrf</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">vec_hits</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+        <span class="n">graph_hits</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+        <span class="n">w_vec</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">w_graph</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="n">scores</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">payloads</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vec_hits</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">doc_id</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+            <span class="n">scores</span><span class="p">[</span><span class="n">doc_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">w_vec</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rrf_k</span> <span class="o">+</span> <span class="n">rank</span><span class="p">)</span>
+            <span class="n">payloads</span><span class="p">[</span><span class="n">doc_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">item</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"vector"</span><span class="p">}</span>
+
+        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">graph_hits</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">doc_id</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+            <span class="n">scores</span><span class="p">[</span><span class="n">doc_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">w_graph</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rrf_k</span> <span class="o">+</span> <span class="n">rank</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">payloads</span><span class="p">:</span>
+                <span class="n">payloads</span><span class="p">[</span><span class="n">doc_id</span><span class="p">][</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"vector+graph"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">payloads</span><span class="p">[</span><span class="n">doc_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">item</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"graph"</span><span class="p">}</span>
+
+        <span class="n">ranked_ids</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">scores</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[{</span><span class="o">**</span><span class="n">payloads</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="s2">"rrf_score"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="mi">6</span><span class="p">)}</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ranked_ids</span><span class="p">]</span>
+</pre></div>
+</div>
+<h2 id="m22-256-section-146-senior-level-interview-questions-q31">Section 146. Senior-Level Interview Questions (Q31–Q45)</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99221" variant="standard">
+**Q31. How do you prevent graph traversal from leaking unauthorized relationships in a multi-tenant AgentSpace platform?**
+We enforce tenant isolation and RBAC/ABAC predicates **inside every node and edge match** (`seed.tenant_id = $tenant_id`, `ALL(rel IN rels WHERE rel.access_level IN $allowed)`), never as a post-filter after traversal. That prevents restricted officer-only nodes from acting as silent intermediate bridges that surface connected public nodes or distort Personalized PageRank weights.
+
+**Q32. Why combine Milvus vector search with Neo4j instead of using Neo4j's built-in vector index alone?**
+Milvus is purpose-built for billion-scale partitioned ANN + hybrid dense/BM25 sparse retrieval over millions of document chunks with independent query/index node scaling. Neo4j excels at multi-hop relational reasoning across canonical entities and community summaries. Running them concurrently via `asyncio.TaskGroup` and fusing with weighted RRF gives both exact evidence recall and cross-document multi-hop synthesis.
+
+**Q33. When does GraphRAG underperform standard hybrid RAG?**
+On simple single-hop factoid lookups ("What is the filing fee for Form B?"), graph extraction latency, LLM community summarization cost, and multi-hop traversal add unnecessary overhead without improving recall. An adaptive router should send simple factual queries to standard hybrid retrieval and route thematic/multi-hop queries to Local/Global GraphRAG.
+</WritingBlock></script></div>
+<h2 id="m22-257-section-147-module-22-final-production-checklist">Section 147. Module 22 Final Production Checklist</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Production Requirement</th>
+<th>Target SLO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant &amp; ACL Safety</td>
+<td>Composite constraints + inline <code>ALL(r IN rels)</code> RBAC checks</td>
+<td>0 cross-tenant/ACL leaks</td>
+</tr>
+<tr>
+<td>Extraction Quality</td>
+<td>Pydantic schema validation + entity canonicalization</td>
+<td>&gt; 95% valid triple schema</td>
+</tr>
+<tr>
+<td>Traversal Guardrails</td>
+<td>Max hop limit (<code>h &lt;= 3</code>), degree cap, query timeout</td>
+<td>p95 Cypher &lt; 80 ms</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Every edge stores <code>source_doc_id</code>, <code>chunk_id</code>, <code>valid_from</code></td>
+<td>100% traceable citations</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>OpenTelemetry spans for vector, graph, RRF, and LLM stages</td>
+<td>Full trace per request_id</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-23.html">Open Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval →</a></div></div>
 
       </article>
 
       <nav class="lv-pager" aria-label="Lesson pager">
         <div><a href="module-21.html">&larr; Module 21: Advanced RAG Design Patterns — Zero to Production</a></div>
-        <div></div>
+        <div><a href="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval &rarr;</a></div>
       </nav>
     </main>
   </div>

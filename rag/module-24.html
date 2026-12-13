@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-24" data-title="Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-23.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html" selected>Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-25.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (10)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m24-1-module-24-structured-data-rag-text-to-sql-analyt">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</a></li>
+<li><a class="" href="#m24-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m24-3-part-1-why-vector-search-cannot-replace-sql">Part 1: Why Vector Search Cannot Replace SQL</a></li>
+<li><a class="lv-toc-h2" href="#m24-4-section-1-interactive-query-router-simulator">Section 1. Interactive Query Router Simulator</a></li>
+<li><a class="" href="#m24-5-part-2-schema-linking-sql-ast-guardrails-executi">Part 2: Schema Linking, SQL AST Guardrails &amp; Execution</a></li>
+<li><a class="lv-toc-h2" href="#m24-6-section-2-schema-rag-categorical-value-indexing">Section 2. Schema RAG &amp; Categorical Value Indexing</a></li>
+<li><a class="lv-toc-h2" href="#m24-7-section-3-deterministic-sql-ast-validation-with-">Section 3. Deterministic SQL AST Validation with SQLGlot</a></li>
+<li><a class="lv-toc-h2" href="#m24-8-section-4-postgresql-row-level-security-rls-pgve">Section 4. PostgreSQL Row-Level Security (RLS) + pgvector Hybrid Query</a></li>
+<li><a class="" href="#m24-9-part-3-self-correction-loop-exercises-interview-">Part 3: Self-Correction Loop, Exercises &amp; Interview Q&amp;As</a></li>
+<li><a class="lv-toc-h2" href="#m24-10-section-5-module-24-revision-cheat-sheet">Section 5. Module 24 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 24 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Generation, Frameworks &amp; Agentic RAG</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m24-1-module-24-structured-data-rag-text-to-sql-analyt">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 6 — Advanced and Agentic RAG Architectures<br/>
+<strong>Technology:</strong> Python 3.14, uv, PostgreSQL, pgvector, SQLGlot, Pydantic, FastAPI, LangGraph.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 24 of 40</badge>
+      <badge>Advanced · Phase 6</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#4f6ef7" width="60%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">Schema RAG · SQLGlot · RLS</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m24-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Structured vs unstructured retrieval — why vector search fails on aggregations (<code>SUM</code>, <code>COUNT</code>, <code>AVG</code>)</li>
+<li><strong>Part 2:</strong> Schema linking &amp; table RAG for large enterprise databases (100+ tables)</li>
+<li><strong>Part 3:</strong> Safe Text-to-SQL generation, AST validation with SQLGlot &amp; self-correction loops</li>
+<li><strong>Part 4:</strong> Read-only execution, PostgreSQL Row-Level Security (RLS) &amp; Hybrid SQL + pgvector queries</li>
+<li><strong>Part 5:</strong> Production Python 3.14 SQL RAG engine, exercises, interview Q&amp;As &amp; cheat sheet</li>
+</ol>
+<hr/>
+<h1 id="m24-3-part-1-why-vector-search-cannot-replace-sql">Part 1: Why Vector Search Cannot Replace SQL</h1>
+<p>Vector search retrieves <em>text chunks</em>; it cannot reliably compute <code>SUM(disbursed_amount)</code>, <code>COUNT(DISTINCT beneficiaries)</code>, or temporal joins across normalized tables. Putting entire relational tables into prompts hits context limits and causes arithmetic hallucination.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+<svg viewBox="0 0 640 200" width="100%">
+  <rect x="14" y="72" width="110" height="48" rx="8" fill="#4f6ef7" fillOpacity=".12" stroke="#4f6ef7"/>
+  <text x="69" y="93" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">User Question</text>
+  <text x="69" y="109" textAnchor="middle" fontSize="9.5" fill="currentColor">"Total Q3 grants?"</text>
+  <path d="M124 96 H156" stroke="currentColor" opacity=".6"/>
+
+  <rect x="156" y="64" width="128" height="64" rx="8" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+  <text x="220" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Schema + Value RAG</text>
+  <text x="220" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">Retrieve top-k DDL</text>
+  <text x="220" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">&amp; few-shot SQL</text>
+  <path d="M284 96 H314" stroke="currentColor" opacity=".6"/>
+
+  <rect x="314" y="64" width="122" height="64" rx="8" fill="#d97706" fillOpacity=".12" stroke="#d97706"/>
+  <text x="375" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">LLM SQL + AST Guard</text>
+  <text x="375" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">SQLGlot SELECT-only</text>
+  <text x="375" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">table allowlist</text>
+  <path d="M436 96 H466" stroke="currentColor" opacity=".6"/>
+
+  <rect x="466" y="64" width="160" height="64" rx="8" fill="#16a34a" fillOpacity=".12" stroke="#16a34a"/>
+  <text x="546" y="88" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="currentColor">Read-Only PG + RLS</text>
+  <text x="546" y="105" textAnchor="middle" fontSize="9.5" fill="currentColor">SET LOCAL role/tenant</text>
+  <text x="546" y="119" textAnchor="middle" fontSize="9.5" fill="currentColor">Grounded narrative</text>
+</svg>
+</card></script></div>
+<h2 id="m24-4-section-1-interactive-query-router-simulator">Section 1. Interactive Query Router Simulator</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [qType, setQType] = DIL.useState("hybrid")}
+<card gap={3}>
+  <title size="md">Structured vs Unstructured vs Hybrid SQL+Vector Routing</title>
+  <segmented-control value={qType} onChange={setQType} options={[{"label":"Analytical Count/Sum","value":"sql"},{"label":"Policy Explanation","value":"vector"},{"label":"Filtered Semantic + Aggregation","value":"hybrid"}]}/>
+  {#if qType === "sql"}
+    <text size="sm" color="primary" weight="medium">Route: Text-to-SQL (PostgreSQL Read-Only Replica)</text>
+    <caption>Example: "How many applications were approved in Pune district in 2025?" → Exact deterministic SQL aggregation.</caption>
+  {:else if qType === "vector"}
+    <text size="sm" color="success" weight="medium">Route: Hybrid Dense + BM25 Document RAG (Milvus)</text>
+    <caption>Example: "What documents are required for the senior citizen scheme?" → Grounded policy text chunks with citations.</caption>
+  {:else}
+    <text size="sm" color="warning" weight="medium">Route: Single-Query PostgreSQL SQL + pgvector Hybrid</text>
+    <caption>Example: "Sum total grants for schemes semantically related to solar irrigation in 2025." → Combine structured WHERE/SUM with vector cosine similarity!</caption>
+  {/if}
+</card></script></div>
+<hr/>
+<h1 id="m24-5-part-2-schema-linking-sql-ast-guardrails-executi">Part 2: Schema Linking, SQL AST Guardrails &amp; Execution</h1>
+<h2 id="m24-6-section-2-schema-rag-categorical-value-indexing">Section 2. Schema RAG &amp; Categorical Value Indexing</h2>
+<p>When an enterprise warehouse has 300+ tables, putting every <code>CREATE TABLE</code> DDL into the prompt causes schema confusion and high token cost. Instead:</p>
+<ol>
+<li>Embed rich <strong>table + column descriptions</strong> (business glossary, join keys, units) in a vector index and retrieve the top 5–8 relevant tables per question.</li>
+<li>Index <strong>high-value categorical literals</strong> (e.g., <code>"Pune"</code>, <code>"OBC"</code>, <code>"PM-KISAN"</code>) via trigram/BM25 so <code>"Pune"</code> maps accurately to <code>district_name = 'Pune'</code> rather than guessing <code>'PUNE'</code> or <code>'Pune City'</code>.</li>
+</ol>
+<h2 id="m24-7-section-3-deterministic-sql-ast-validation-with-">Section 3. Deterministic SQL AST Validation with SQLGlot</h2>
+<p>Never rely solely on regex (<code>"DROP" not in sql</code>)—comments, CTEs, or nested subqueries bypass regexes easily. Parse the generated SQL into an Abstract Syntax Tree (AST):</p>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlglot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlglot</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">UnsafeSQLError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised when generated SQL violates read-only or allowlist policy."""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_readonly_sql</span><span class="p">(</span>
+    <span class="n">sql</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">allowed_tables</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">max_limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Parse SQL AST, enforce single SELECT statement, table allowlist, and bounded LIMIT."""</span>
+    <span class="n">statements</span> <span class="o">=</span> <span class="n">sqlglot</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">read</span><span class="o">=</span><span class="s2">"postgres"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">statements</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UnsafeSQLError</span><span class="p">(</span><span class="s2">"Exactly one SQL statement is permitted."</span><span class="p">)</span>
+
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">statements</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">Select</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Union</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="n">UnsafeSQLError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Only SELECT queries allowed; got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+
+    <span class="n">forbidden</span> <span class="o">=</span> <span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">Insert</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Update</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Delete</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Drop</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Alter</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Create</span><span class="p">,</span> <span class="n">exp</span><span class="o">.</span><span class="n">Command</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">node_type</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">node_type</span> <span class="ow">in</span> <span class="n">forbidden</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">UnsafeSQLError</span><span class="p">(</span><span class="s2">"Mutation or DDL expressions are forbidden."</span><span class="p">)</span>
+
+    <span class="n">cte_names</span> <span class="o">=</span> <span class="p">{</span><span class="n">cte</span><span class="o">.</span><span class="n">alias_or_name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">cte</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">CTE</span><span class="p">)</span> <span class="k">if</span> <span class="n">cte</span><span class="o">.</span><span class="n">alias_or_name</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">tbl</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">Table</span><span class="p">):</span>
+        <span class="n">tname</span> <span class="o">=</span> <span class="n">tbl</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">tname</span> <span class="ow">and</span> <span class="n">tname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">cte_names</span> <span class="ow">and</span> <span class="n">tname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">allowed_tables</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">UnsafeSQLError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Table '</span><span class="si">{</span><span class="n">tname</span><span class="si">}</span><span class="s2">' is not in the authorized allowlist."</span><span class="p">)</span>
+
+    <span class="c1"># Inject or clamp LIMIT</span>
+    <span class="n">existing_limit</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"limit"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">existing_limit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">tree</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="n">max_limit</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">tree</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="n">dialect</span><span class="o">=</span><span class="s2">"postgres"</span><span class="p">)</span>
+</pre></div>
+</div>
+<h2 id="m24-8-section-4-postgresql-row-level-security-rls-pgve">Section 4. PostgreSQL Row-Level Security (RLS) + pgvector Hybrid Query</h2>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>sql</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="c1">-- Enforce tenant and role isolation directly inside PostgreSQL</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">scheme_applications</span><span class="w"> </span><span class="n">ENABLE</span><span class="w"> </span><span class="k">ROW</span><span class="w"> </span><span class="k">LEVEL</span><span class="w"> </span><span class="k">SECURITY</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="n">POLICY</span><span class="w"> </span><span class="n">tenant_isolation_policy</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">scheme_applications</span>
+<span class="k">USING</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">tenant_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_setting</span><span class="p">(</span><span class="s1">'app.tenant_id'</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">)</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">current_setting</span><span class="p">(</span><span class="s1">'app.role'</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'officer'</span>
+<span class="w">    </span><span class="k">OR</span><span class="w"> </span><span class="n">access_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'public'</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">-- Hybrid Analytical + Semantic Query in one ACID transaction</span>
+<span class="k">BEGIN</span><span class="w"> </span><span class="k">READ</span><span class="w"> </span><span class="k">ONLY</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">LOCAL</span><span class="w"> </span><span class="n">statement_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'3000ms'</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">LOCAL</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">tenant_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'gov_mh'</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">LOCAL</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="k">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'citizen'</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">district</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">matching_schemes</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">budget_crore</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_budget</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">scheme_catalog</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">fiscal_year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2025</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">description_embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="p">::</span><span class="n">vector</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">72</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">district</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">total_budget</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m24-9-part-3-self-correction-loop-exercises-interview-">Part 3: Self-Correction Loop, Exercises &amp; Interview Q&amp;As</h1>
+<p>If PostgreSQL raises a syntax or column error, capture the exact error string and feed <code>(question, schema_ddl, failed_sql, db_error)</code> back to the LLM for up to <strong>2 bounded repair attempts</strong> before falling back to a clear error message.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99241" variant="standard">
+**Q1. How do you guarantee a Text-to-SQL system cannot modify data or leak other tenants' rows even if prompt-injected?**
+Defense-in-depth across three layers: (1) SQLGlot AST verification enforcing single `SELECT` statements and table allowlists; (2) a dedicated PostgreSQL read-only database user inside `BEGIN READ ONLY` transactions with `SET LOCAL statement_timeout`; and (3) PostgreSQL Row-Level Security policies bound to verified JWT claims via `SET LOCAL app.tenant_id`.
+
+**Q2. What is Execution Accuracy (EX) vs Valid Efficiency Score (VES) in Text-to-SQL evaluation?**
+Exact string match of SQL fails on valid equivalent queries (`JOIN` order, aliases). **Execution Accuracy (EX)** compares the actual returned result sets against gold SQL on a test DB, while **VES** rewards both correct results and fast query execution latency.
+</WritingBlock></script></div>
+<h2 id="m24-10-section-5-module-24-revision-cheat-sheet">Section 5. Module 24 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technique</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema Linking</td>
+<td>Vector search on table/column DDL + glossary</td>
+<td>Keeps prompt compact on 100+ table DBs</td>
+</tr>
+<tr>
+<td>Value Linking</td>
+<td>Fuzzy/BM25 lookup on categorical columns</td>
+<td>Avoids <code>WHERE status = 'Open'</code> vs <code>'OPEN'</code> misses</td>
+</tr>
+<tr>
+<td>AST Guard</td>
+<td><code>sqlglot.parse()</code> + <code>exp.Select</code> + allowlist</td>
+<td>Blocks stacked statements, DDL, system tables</td>
+</tr>
+<tr>
+<td>DB Sandbox</td>
+<td><code>READ ONLY</code> role + <code>statement_timeout</code> + RLS</td>
+<td>Enforces tenant &amp; row security at DB engine level</td>
+</tr>
+<tr>
+<td>Hybrid SQL+RAG</td>
+<td><code>pgvector</code> <code>&lt;=&gt;</code> inside <code>WHERE</code> + <code>GROUP BY</code></td>
+<td>Exact analytics over semantically matched rows</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-25.html">Open Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-23.html">&larr; Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</a></div>
+        <div><a href="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

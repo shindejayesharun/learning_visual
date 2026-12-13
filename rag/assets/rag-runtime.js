@@ -46,6 +46,8 @@
     "corner-down-right": '<polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/>',
     "check": '<polyline points="20 6 9 17 4 12"/>',
     "check-circle": '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    "check-circle-filled": '<circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.15"/><polyline points="20 6 9 17 4 12"/>',
+    "circle": '<circle cx="12" cy="12" r="9"/>',
     "x-circle": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
     "alert-triangle": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
     "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -958,6 +960,13 @@
       span.textContent = p.value || "";
       if (p.category) span.title = String(p.category);
       return span;
+    }
+    if (tag === "a") {
+      const el = document.createElement("a");
+      if (p.href) el.href = String(p.href);
+      if (p.class) el.className = String(p.class);
+      appendChildren(el);
+      return el;
     }
     if (tag === "WritingBlock") {
       const el = document.createElement("div");

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG — Learning Visual</title>
+  <link rel="stylesheet" href="assets/rag.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/rag-runtime.js"></script>
+</head>
+<body data-slug="module-27" data-title="Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG">
+  <nav class="lv-topbar" aria-label="RAG course navigation">
+    <div class="lv-nav-left">
+      <a class="lv-btn" href="../index.html">&larr; Tech Roadmap</a>
+      <a class="lv-btn lv-btn-primary" href="../rag.html">✨ RAG Index</a>
+      <a class="lv-btn" href="overview.html">🗺️ Master Roadmap</a>
+      <button type="button" class="lv-btn" id="lv-toc-toggle">☰ Sections</button>
+    </div>
+    <div class="lv-nav-right">
+      <a class="lv-btn" href="module-26.html">&larr; Prev</a>
+      <select class="lv-module-select" id="lv-module-select" aria-label="Jump to RAG module">
+        <option value="overview.html">Course Overview &amp; Master Roadmap</option>
+<option value="module-01.html">Module 1: Introduction to RAG</option>
+<option value="module-02.html">Module 2: Information Retrieval Fundamentals</option>
+<option value="module-03.html">Module 3: Document Ingestion and Data Engineering for RAG</option>
+<option value="module-04.html">Module 4: Text Chunking and Context Segmentation for RAG</option>
+<option value="module-05.html">Module 5: Text Embeddings and Embedding Engineering for RAG</option>
+<option value="module-06.html">Module 6: Vector Mathematics and Similarity Search for RAG</option>
+<option value="module-07.html">Module 7: Vector Database Fundamentals and Architecture</option>
+<option value="module-08.html">Module 8: Vector Indexing Algorithms — Zero to Advanced</option>
+<option value="module-09.html">Module 9: Milvus — Zero to Advanced Production Mastery</option>
+<option value="module-10.html">Module 10: Other Vector Databases and Search Engines — Zero to Advanced</option>
+<option value="module-11.html">Module 11: Sparse Retrieval — TF-IDF and BM25</option>
+<option value="module-12.html">Module 12: Dense Retrieval and Semantic Search — Zero to Advanced</option>
+<option value="module-13.html">Module 13: Hybrid Retrieval — Zero to Advanced</option>
+<option value="module-14.html">Module 14: Reranking and Retrieval Optimization — Zero to Advanced</option>
+<option value="module-15.html">Module 15: Query Understanding and Query Transformation — Zero to Advanced</option>
+<option value="module-16.html">Module 16: Context Engineering for RAG — Zero to Advanced</option>
+<option value="module-17.html">Module 17: LLM Generation and Prompt Engineering for RAG — Zero to Advanced</option>
+<option value="module-18.html">Module 18: RAG Implementation from Scratch — Zero to Production</option>
+<option value="module-19.html">Module 19: LangChain RAG — Zero to Advanced Production</option>
+<option value="module-20.html">Module 20: LlamaIndex, Haystack and Managed RAG — Zero to Advanced Production</option>
+<option value="module-21.html">Module 21: Advanced RAG Design Patterns — Zero to Production</option>
+<option value="module-22.html">Module 22: GraphRAG and Knowledge Graphs — Zero to Advanced Production</option>
+<option value="module-23.html">Module 23: Multimodal RAG — Text, Images, Tables, Audio &amp; Visual Document Retrieval</option>
+<option value="module-24.html">Module 24: Structured Data RAG, Text-to-SQL &amp; Analytical Retrieval</option>
+<option value="module-25.html">Module 25: Agentic RAG with LangGraph — Architecture, Routing &amp; Multi-Agent Loops</option>
+<option value="module-26.html">Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</option>
+<option value="module-27.html" selected>Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</option>
+<option value="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</option>
+<option value="module-29.html">Module 29: Continuous Evaluation, Synthetic Datasets &amp; Experimentation</option>
+<option value="module-30.html">Module 30: Production RAG Architecture with FastAPI (Clean Architecture &amp; Streaming)</option>
+<option value="module-31.html">Module 31: RAG Security, RBAC/ABAC &amp; Multi-Tenancy</option>
+<option value="module-32.html">Module 32: Performance Optimization, Semantic Caching &amp; Load Testing</option>
+<option value="module-33.html">Module 33: Scalability, Reliability, Fault Tolerance &amp; Cost Optimization</option>
+<option value="module-34.html">Module 34: RAG Observability, OpenTelemetry &amp; Production Troubleshooting</option>
+<option value="module-35.html">Module 35: Cloud Deployment, Kubernetes &amp; LLMOps / MLOps</option>
+<option value="module-36.html">Module 36: Advanced RAG Research Papers — RAG, DPR, REALM, RETRO &amp; RAFT</option>
+<option value="module-37.html">Module 37: Embedding &amp; Reranker Fine-Tuning, Hard-Negative Mining &amp; Distillation</option>
+<option value="module-38.html">Module 38: Enterprise Production Capstone I — Multilingual Government Knowledge Platform (AgentSpace Style)</option>
+<option value="module-39.html">Module 39: Enterprise Production Capstone II — Multi-Agent Federated, SQL &amp; GraphRAG Platform</option>
+<option value="module-40.html">Module 40: Senior-Level Interview Masterclass, Mock Interviews &amp; 40-Module Cheat Sheet</option>
+      </select>
+      <a class="lv-btn lv-btn-primary" href="module-28.html">Next &rarr;</a>
+      <button type="button" class="lv-btn" id="lv-mark-done">Mark complete</button>
+    </div>
+  </nav>
+
+  <div class="lv-layout">
+    <aside class="lv-toc-sidebar" id="lv-toc-sidebar" aria-label="Module sections">
+      <div class="lv-toc-head">
+        <strong>Sections (8)</strong>
+        <button type="button" class="lv-btn lv-toc-close" id="lv-toc-close">✕</button>
+      </div>
+      <input class="lv-toc-filter" id="lv-toc-filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+      <ul class="lv-toc-list">
+        <li><a class="" href="#m27-1-module-27-retrieval-evaluation-metrics-precision">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</a></li>
+<li><a class="" href="#m27-2-module-learning-roadmap">Module Learning Roadmap</a></li>
+<li><a class="" href="#m27-3-part-1-isolating-retrieval-quality">Part 1: Isolating Retrieval Quality</a></li>
+<li><a class="lv-toc-h2" href="#m27-4-section-1-mathematical-formulations">Section 1. Mathematical Formulations</a></li>
+<li><a class="lv-toc-h2" href="#m27-6-section-2-interactive-precision-k-vs-recall-k-nd">Section 2. Interactive Precision@K vs Recall@K &amp; NDCG Explorer</a></li>
+<li><a class="" href="#m27-7-part-2-complete-python-3-14-retrieval-evaluation">Part 2: Complete Python 3.14 Retrieval Evaluation Suite</a></li>
+<li><a class="" href="#m27-8-part-3-senior-interview-q-as-module-27-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 27 Cheat Sheet</a></li>
+<li><a class="lv-toc-h2" href="#m27-9-section-3-module-27-revision-cheat-sheet">Section 3. Module 27 Revision Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="lv-article">
+      <div class="lv-module-banner">
+        <div>
+          <div class="lv-eyebrow">RAG Production Mastery · Module 27 of 40</div>
+        </div>
+        <div class="lv-module-meta">
+          <span class="lv-chip">Evaluation &amp; Quality Engineering</span>
+          <span class="lv-chip">Python 3.14 + uv</span>
+        </div>
+      </div>
+
+      <article class="lv-prose">
+        <h1 id="m27-1-module-27-retrieval-evaluation-metrics-precision">Module 27: Retrieval Evaluation Metrics — Precision, Recall, MRR, MAP &amp; NDCG</h1>
+<p><strong>Course:</strong> RAG — Zero to Advanced Production Mastery<br/>
+<strong>Phase:</strong> Phase 7 — RAG Evaluation and Quality Engineering<br/>
+<strong>Technology:</strong> Python 3.14, uv, NumPy, Pytest, Ranx, Milvus, Golden Retrieval Datasets.</p>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><card gap={2}>
+  <box gap={2}>
+    <row>
+      <badge color="info">Module 27 of 40</badge>
+      <badge>Evaluation · Phase 7</badge>
+    </row>
+    <box background="surface-tertiary" height={8} radius="full">
+      <box background="#d97706" width="67.5%" height={8} radius="full"/>
+    </box>
+    <grid columns={2}>
+      <grid-item>
+        <caption>Recommended study time</caption>
+        <title size="xl">6–8 hours</title>
+      </grid-item>
+      <grid-item>
+        <caption>Core focus</caption>
+        <title size="xl">MRR · MAP · NDCG@K</title>
+      </grid-item>
+    </grid>
+  </box>
+</card></script></div>
+<h1 id="m27-2-module-learning-roadmap">Module Learning Roadmap</h1>
+<ol>
+<li><strong>Part 1:</strong> Why evaluate retrieval separately from generation (the "Retriever Ceiling" principle)</li>
+<li><strong>Part 2:</strong> Set-based metrics — Precision@K, Recall@K, Hit Rate@K &amp; Context Precision/Recall</li>
+<li><strong>Part 3:</strong> Rank-aware metrics — MRR, MAP &amp; DCG / NDCG@K with graded relevance</li>
+<li><strong>Part 4:</strong> Step-by-step manual mathematical calculations &amp; interactive metric explorer</li>
+<li><strong>Part 5:</strong> Complete Python 3.14 retrieval metric suite from scratch + interview Q&amp;As</li>
+</ol>
+<hr/>
+<h1 id="m27-3-part-1-isolating-retrieval-quality">Part 1: Isolating Retrieval Quality</h1>
+<p>If the retriever never fetches the true supporting chunk into the top-<span class="lv-math-inline" data-tex="K"></span> context, even the strongest frontier LLM cannot produce a grounded answer. Evaluating retrieval independently pinpoints whether failures stem from <strong>chunking, embeddings, BM25 tokenization, hybrid weights, or reranking</strong>.</p>
+<h2 id="m27-4-section-1-mathematical-formulations">Section 1. Mathematical Formulations</h2>
+<p>Let <span class="lv-math-inline" data-tex="R_K"></span> be the top-<span class="lv-math-inline" data-tex="K"></span> retrieved document/chunk IDs and <span class="lv-math-inline" data-tex="G"></span> be the ground-truth relevant set for query <span class="lv-math-inline" data-tex="q"></span>:</p>
+<div class="lv-math-block" data-tex="\text{Precision@}K = \frac{|R_K \cap G|}{K}, \qquad \text{Recall@}K = \frac{|R_K \cap G|}{|G|}"></div>
+<p><strong>Mean Reciprocal Rank (MRR)</strong> across <span class="lv-math-inline" data-tex="|Q|"></span> queries, where <span class="lv-math-inline" data-tex="\text{rank}_i"></span> is the 1-based position of the <em>first</em> relevant hit:</p>
+<div class="lv-math-block" data-tex="\text{MRR} = \frac{1}{|Q|} \sum_{i=1}^{|Q|} \frac{1}{\text{rank}_i}"></div>
+<p><strong>Mean Average Precision (MAP@K)</strong> rewards retrieving <em>all</em> relevant documents early:</p>
+<div class="lv-math-block" data-tex="\text{AP@}K = \frac{1}{\min(|G|, K)} \sum_{k=1}^{K} \text{Precision@}k \cdot \mathbb{I}(r_k \in G)"></div>
+<p><strong>Normalized Discounted Cumulative Gain (NDCG@K)</strong> supports graded relevance <span class="lv-math-inline" data-tex="y_i \in \{0, 1, 2, 3\}"></span>:</p>
+<div class="lv-math-block" data-tex="\text{DCG@}K = \sum_{i=1}^{K} \frac{2^{y_i} - 1}{\log_2(i + 1)}, \qquad \text{NDCG@}K = \frac{\text{DCG@}K}{\text{IDCG@}K}"></div>
+<h3 id="m27-5-manual-calculation-example">Manual Calculation Example</h3>
+<p>Suppose ground-truth relevant chunks are <span class="lv-math-inline" data-tex="G = \{d_2, d_5\}"></span> and retriever returns top-4: <span class="lv-math-inline" data-tex="[d_1, d_2, d_7, d_5]"></span>.</p>
+<ul>
+<li><strong>Hit@4:</strong> <span class="lv-math-inline" data-tex="1"></span> (at least one relevant item found)</li>
+<li><strong>Precision@4:</strong> <span class="lv-math-inline" data-tex="2 / 4 = 0.50"></span></li>
+<li><strong>Recall@4:</strong> <span class="lv-math-inline" data-tex="2 / 2 = 1.00"></span></li>
+<li><strong>RR (for MRR):</strong> first hit is <span class="lv-math-inline" data-tex="d_2"></span> at rank 2 <span class="lv-math-inline" data-tex="\Rightarrow 1/2 = 0.50"></span></li>
+<li><strong>AP@4:</strong> hits at rank 2 (P@2 = <span class="lv-math-inline" data-tex="1/2"></span>) and rank 4 (P@4 = <span class="lv-math-inline" data-tex="2/4"></span>) <span class="lv-math-inline" data-tex="\Rightarrow \frac{1}{2}(0.5 + 0.5) = 0.50"></span></li>
+</ul>
+<h2 id="m27-6-section-2-interactive-precision-k-vs-recall-k-nd">Section 2. Interactive Precision@K vs Recall@K &amp; NDCG Explorer</h2>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain">{@body const [kVal, setKVal] = DIL.useState(5)}
+{@body const relFlags = [1, 0, 1, 0, 0, 1, 0, 1, 0, 0]}
+{@body const totalRel = 4}
+{@body const hits = relFlags.slice(0, kVal).reduce((a, b) => a + b, 0)}
+{@body const prec = hits / kVal}
+{@body const rec = hits / totalRel}
+{@body const dcg = relFlags.slice(0, kVal).reduce((s, r, i) => s + r / Math.log2(i + 2), 0)}
+{@body const idcg = [1,1,1,1,0,0,0,0,0,0].slice(0, kVal).reduce((s, r, i) => s + r / Math.log2(i + 2), 0)}
+{@body const ndcg = idcg > 0 ? dcg / idcg : 0}
+<card gap={3}>
+  <title size="md">Interactive Top-K Retrieval Trade-off Calculator</title>
+  <caption>Ranked hits (1 = relevant, 0 = irrelevant): [1, 0, 1, 0, 0, 1, 0, 1, 0, 0] · Total relevant = 4</caption>
+  <row><text size="sm">Cutoff K: <strong>{kVal}</strong></text><spacer/><text size="sm">Relevant retrieved: <strong>{hits} / {totalRel}</strong></text></row>
+  <slider min={1} max={10} step={1} value={kVal} onChange={setKVal}/>
+  <grid columns={3}>
+    <grid-item><caption>Precision@{kVal}</caption><title size="xl">{(prec * 100).toFixed(1)}%</title></grid-item>
+    <grid-item><caption>Recall@{kVal}</caption><title size="xl">{(rec * 100).toFixed(1)}%</title></grid-item>
+    <grid-item><caption>NDCG@{kVal}</caption><title size="xl">{ndcg.toFixed(3)}</title></grid-item>
+  </grid>
+  <Chart content={{"chartType":"line","xKey":"k","yAxisMin":0,"yAxisMax":100,"series":[{"dataKey":"p","label":"Precision@K (%)","color":"#4f6ef7"},{"dataKey":"r","label":"Recall@K (%)","color":"#0d9488"}],"data":[{"k":"1","p":100,"r":25},{"k":"2","p":50,"r":25},{"k":"3","p":66.7,"r":50},{"k":"4","p":50,"r":50},{"k":"5","p":40,"r":50},{"k":"6","p":50,"r":75},{"k":"7","p":42.9,"r":75},{"k":"8","p":50,"r":100},{"k":"9","p":44.4,"r":100},{"k":"10","p":40,"r":100}]}}/>
+</card></script></div>
+<hr/>
+<h1 id="m27-7-part-2-complete-python-3-14-retrieval-evaluation">Part 2: Complete Python 3.14 Retrieval Evaluation Suite</h1>
+<div class="lv-code-wrap"><div class="lv-code-bar"><span>python</span><button class="lv-copy-btn" type="button">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RetrievalCase</span><span class="p">:</span>
+    <span class="n">query_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">retrieved_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">relevance_grades</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>  <span class="c1"># doc_id -&gt; graded relevance (0, 1, 2, 3)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">precision_at_k</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">relevant</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">retrieved</span><span class="p">[:</span><span class="n">k</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">top</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">relevant</span><span class="p">)</span> <span class="o">/</span> <span class="n">k</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recall_at_k</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">relevant</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">relevant</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">retrieved</span><span class="p">[:</span><span class="n">k</span><span class="p">]</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">relevant</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">relevant</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reciprocal_rank</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">relevant</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">retrieved</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">relevant</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">idx</span>
+    <span class="k">return</span> <span class="mf">0.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ndcg_at_k</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">grades</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dcg</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">((</span><span class="mi">2</span><span class="o">**</span><span class="n">rel</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">rel</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="n">actual</span> <span class="o">=</span> <span class="p">[</span><span class="n">grades</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">retrieved</span><span class="p">[:</span><span class="n">k</span><span class="p">]]</span>
+    <span class="n">ideal</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">grades</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)[:</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">idcg</span> <span class="o">=</span> <span class="n">dcg</span><span class="p">(</span><span class="n">ideal</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dcg</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="o">/</span> <span class="n">idcg</span> <span class="k">if</span> <span class="n">idcg</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate_suite</span><span class="p">(</span><span class="n">cases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RetrievalCase</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">p_sum</span> <span class="o">=</span> <span class="n">r_sum</span> <span class="o">=</span> <span class="n">mrr_sum</span> <span class="o">=</span> <span class="n">ndcg_sum</span> <span class="o">=</span> <span class="n">hit_sum</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+        <span class="n">rel_set</span> <span class="o">=</span> <span class="p">{</span><span class="n">doc_id</span> <span class="k">for</span> <span class="n">doc_id</span><span class="p">,</span> <span class="n">grade</span> <span class="ow">in</span> <span class="n">c</span><span class="o">.</span><span class="n">relevance_grades</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">grade</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">}</span>
+        <span class="n">p_sum</span> <span class="o">+=</span> <span class="n">precision_at_k</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">retrieved_ids</span><span class="p">,</span> <span class="n">rel_set</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">r_sum</span> <span class="o">+=</span> <span class="n">recall_at_k</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">retrieved_ids</span><span class="p">,</span> <span class="n">rel_set</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">mrr_sum</span> <span class="o">+=</span> <span class="n">reciprocal_rank</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">retrieved_ids</span><span class="p">,</span> <span class="n">rel_set</span><span class="p">)</span>
+        <span class="n">ndcg_sum</span> <span class="o">+=</span> <span class="n">ndcg_at_k</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">retrieved_ids</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">relevance_grades</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">hit_sum</span> <span class="o">+=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">d</span> <span class="ow">in</span> <span class="n">rel_set</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">c</span><span class="o">.</span><span class="n">retrieved_ids</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="sa">f</span><span class="s2">"precision@</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">p_sum</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="sa">f</span><span class="s2">"recall@</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r_sum</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="sa">f</span><span class="s2">"hit_rate@</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">hit_sum</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="s2">"mrr"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">mrr_sum</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="sa">f</span><span class="s2">"ndcg@</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ndcg_sum</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+    <span class="p">}</span>
+</pre></div>
+</div>
+<hr/>
+<h1 id="m27-8-part-3-senior-interview-q-as-module-27-cheat-she">Part 3: Senior Interview Q&amp;As &amp; Module 27 Cheat Sheet</h1>
+<div class="lv-dil-host"><script class="lv-dil-src" type="text/plain"><WritingBlock id="99271" variant="standard">
+**Q1. Why is Recall@20 more important for Stage-1 retrieval while NDCG@5 matters more after reranking?**
+Stage-1 hybrid retrieval feeds the cross-encoder reranker; if a supporting chunk isn't in the top-20 candidates, the reranker can never recover it—so **Recall@20** is the bottleneck metric. After reranking, only the top 5–8 chunks fit cleanly into the LLM prompt without "lost in the middle" noise, so **NDCG@5** and **MRR** measure whether the best evidence sits at rank 1–3.
+
+**Q2. What is the difference between Hit Rate@K and Recall@K?**
+**Hit Rate@K** is binary per query (1 if *at least one* relevant chunk is in top-K), whereas **Recall@K** measures the *fraction of all required chunks* retrieved. Multi-hop questions requiring 3 separate clauses can have Hit Rate@5 = 1.0 while Recall@5 = 0.33.
+</WritingBlock></script></div>
+<h2 id="m27-9-section-3-module-27-revision-cheat-sheet">Section 3. Module 27 Revision Cheat Sheet</h2>
+<div class="lv-table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Sensitive to Rank Order?</th>
+<th>Graded Relevance?</th>
+<th>Best Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hit Rate@K</td>
+<td>No</td>
+<td>No</td>
+<td>Single-answer FAQ sanity check</td>
+</tr>
+<tr>
+<td>Precision@K</td>
+<td>No</td>
+<td>No</td>
+<td>Measuring prompt noise ratio</td>
+</tr>
+<tr>
+<td>Recall@K</td>
+<td>No</td>
+<td>No</td>
+<td>Stage-1 candidate generation (<code>K=20..50</code>)</td>
+</tr>
+<tr>
+<td>MRR</td>
+<td>Yes (first hit only)</td>
+<td>No</td>
+<td>Known-item / exact document search</td>
+</tr>
+<tr>
+<td>MAP@K</td>
+<td>Yes (all hits)</td>
+<td>No</td>
+<td>Multi-document binary retrieval</td>
+</tr>
+<tr>
+<td>NDCG@K</td>
+<td>Yes</td>
+<td>Yes (<code>0..3</code>)</td>
+<td>Post-reranking final prompt quality (<code>K=5..10</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dil-card" style="background:var(--blue-soft);border-color:#cfd8ff"><div class="dil-row"><div><div class="dil-caption">Next lesson in curriculum</div><div class="dil-title sz-lg">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval)</div></div><span class="dil-spacer"></span><a class="lv-btn lv-btn-primary" href="module-28.html">Open Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval) →</a></div></div>
+
+      </article>
+
+      <nav class="lv-pager" aria-label="Lesson pager">
+        <div><a href="module-26.html">&larr; Module 26: Conversational RAG, Long-Term Memory &amp; MCP Enterprise Connectors</a></div>
+        <div><a href="module-28.html">Module 28: Generation Evaluation, Groundedness &amp; LLM-as-a-Judge (RAGAS &amp; DeepEval) &rarr;</a></div>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
